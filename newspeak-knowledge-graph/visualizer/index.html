@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Newspeak Lexical Knowledge Graph</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    canvas { touch-action: none; display: block; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased flex flex-col h-full">
+  <!-- Header Bar -->
+  <header class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-7 h-7 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-xs shrink-0">NS</div>
+      <div class="min-w-0">
+        <h1 class="text-sm font-semibold truncate">Newspeak Lexical Knowledge Graph</h1>
+        <p class="text-xs text-[var(--muted-foreground)] truncate" id="statsLine">Loading graph…</p>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex items-center gap-1 bg-[var(--background)] border border-[var(--border)] rounded-lg p-0.5 text-xs overflow-x-auto whitespace-nowrap">
+      <button id="tabGraph" class="px-2.5 py-1 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition">Graph</button>
+      <button id="tabRules" class="px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Rules Index</button>
+      <button id="tabCitations" class="px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Citations</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 flex min-h-0 overflow-hidden relative">
+    <!-- Left Filter Rail (Graph View) -->
+    <section id="graphView" class="flex-1 flex flex-col sm:flex-row min-w-0 min-h-0 overflow-hidden">
+      <!-- Canvas & Top Filter Strip -->
+      <div class="flex-1 flex flex-col min-w-0 min-h-0 relative">
+        <div class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] px-3 py-2 flex flex-wrap items-center gap-2 text-xs">
+          <input id="searchInput" type="search" placeholder="Search rules, affixes, lexemes…"
+            class="bg-[var(--background)] border border-[var(--border)] rounded-md px-2.5 py-1 text-xs text-[var(--foreground)] placeholder-[var(--placeholder)] w-44 sm:w-56 focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+          <select id="layerFilter" class="bg-[var(--background)] border border-[var(--border)] rounded-md px-2 py-1 text-xs text-[var(--foreground)]">
+            <option value="ALL">All Layers</option>
+            <option value="Orwell Appendix (1949)">Orwell Appendix (1949)</option>
+            <option value="Orwell Novel (1949)">Orwell Novel (1949)</option>
+            <option value="Orwell Antecedents & Essays">Antecedents &amp; Essays</option>
+            <option value="Later Enhancements & Scholarship">Later Enhancements</option>
+          </select>
+          <select id="typeFilter" class="bg-[var(--background)] border border-[var(--border)] rounded-md px-2 py-1 text-xs text-[var(--foreground)]">
+            <option value="ALL">All Types</option>
+          </select>
+          <div class="flex items-center gap-1 ml-auto">
+            <button id="btnLayout" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)] text-[var(--foreground)]" title="Switch between force-directed and layered layout">Layered</button>
+            <button id="btnFit" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)] text-[var(--foreground)]">Fit</button>
+          </div>
+        </div>
+
+        <!-- Legend Bar -->
+        <div id="legendBar" class="shrink-0 bg-[var(--background)] border-b border-[var(--border)] px-3 py-1.5 flex items-center gap-3 overflow-x-auto whitespace-nowrap text-xs text-[var(--muted-foreground)]"></div>
+
+        <!-- Interactive Canvas -->
+        <div class="flex-1 min-h-0 relative bg-[var(--background)]" id="canvasWrap">
+          <canvas id="graphCanvas" class="w-full h-full"></canvas>
+          <div id="hintBadge" class="pointer-events-none absolute bottom-2 left-2 px-2 py-1 rounded bg-[var(--card)]/90 border border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+            Drag to pan • Scroll to zoom • Click a node to inspect
+          </div>
+        </div>
+      </div>
+
+      <!-- Inspector Panel -->
+      <aside id="inspectorPanel" class="w-full sm:w-80 lg:w-96 shrink-0 bg-[var(--card)] border-t sm:border-t-0 sm:border-l border-[var(--border)] overflow-y-auto thin-scroll p-3.5 text-xs hidden sm:block">
+        <div id="inspectorContent" class="space-y-3">
+          <div class="text-[var(--muted-foreground)] py-6 text-center space-y-2">
+            <p class="font-medium text-[var(--foreground)]">Select any node on the graph</p>
+            <p>Inspect formal transformation rules, Oldspeak equivalents, exceptions, graph relations, and full scholarly citations.</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Mobile Inspector Sheet -->
+      <div id="mobileSheet" class="sm:hidden fixed inset-x-0 bottom-0 max-h-[60vh] bg-[var(--card)] border-t border-[var(--border)] rounded-t-xl shadow-lg overflow-y-auto thin-scroll p-3.5 text-xs hidden z-30">
+        <div class="flex justify-between items-center mb-2">
+          <span class="font-semibold text-[var(--foreground)]">Node Inspector</span>
+          <button id="closeMobileSheet" class="px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">Close</button>
+        </div>
+        <div id="mobileInspectorContent" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- Rules Index View -->
+    <section id="rulesView" class="flex-1 overflow-y-auto thin-scroll p-4 hidden">
+      <div class="max-w-5xl mx-auto space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold">Comprehensive Rules, Exceptions &amp; Later Enhancements</h2>
+          <input id="rulesSearch" type="search" placeholder="Filter table…" class="bg-[var(--card)] border border-[var(--border)] rounded-md px-2.5 py-1 text-xs w-52" />
+        </div>
+        <div class="overflow-x-auto bg-[var(--card)] border border-[var(--border)] rounded-lg">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 px-3 font-medium">ID</th>
+                <th class="py-2 px-3 font-medium">Label</th>
+                <th class="py-2 px-3 font-medium">Type</th>
+                <th class="py-2 px-3 font-medium">Formal Pattern</th>
+                <th class="py-2 px-3 font-medium">Layer</th>
+                <th class="py-2 px-3 font-medium">Citations</th>
+              </tr>
+            </thead>
+            <tbody id="rulesTableBody" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Citations View -->
+    <section id="citationsView" class="flex-1 overflow-y-auto thin-scroll p-4 hidden">
+      <div class="max-w-4xl mx-auto space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 text-xs">
+          <h2 class="text-sm font-semibold mb-1">Dedicated Citations Registry</h2>
+          <p class="text-[var(--muted-foreground)]">Synchronized with <code class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">citations/sources.json</code>, <code class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">citations/bibliography.bib</code>, and <code class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">citations/CITATIONS.md</code>.</p>
+        </div>
+        <div id="citationsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <script id="graph-data" type="application/json">{"nodes":[{"id":"SRC_APPENDIX","label":"Orwell 1984 Appendix (1949)","type":"SourceLayer","layer":"Orwell Appendix (1949)","year":"1949","description":"Appendix: 'The Principles of Newspeak' \u2014 describes the perfected Eleventh Edition intended to replace Oldspeak by 2050.","citation_ids":["orwell1949_appendix"]},{"id":"SRC_NOVEL","label":"Orwell 1984 Novel Text (1949)","type":"SourceLayer","layer":"Orwell Novel (1949)","year":"1949","description":"In-world Newspeak attestations from the narrative (esp. Part I, Ch. 4-5; Part II, Ch. 9), including the Ninth/Tenth Edition transitional forms and Times telegraphic directives.","citation_ids":["orwell1949_novel"]},{"id":"SRC_PRECURSORS","label":"Orwell Essays & Antecedents","type":"SourceLayer","layer":"Orwell Antecedents & Essays","year":"1930-1946","description":"Precursor essays (Politics and the English Language, 1946), constructed-language foils (Basic English, Esperanto), and 20th-century totalitarian abbreviations.","citation_ids":["orwell1946_politics","ogden1930_basic","verloren1983_esperanto"]},{"id":"SRC_ENHANCEMENTS","label":"Post-1949 Scholarship & Extensions","type":"SourceLayer","layer":"Later Enhancements & Scholarship","year":"1947-2025","description":"Peer-reviewed linguistic analyses, typologies, critiques of determinism, translation constraint models, and modern political/media extensions of Newspeak.","citation_ids":["klemperer1947_lti","young1991_totalitarian","lutz1989_doublespeak","poole2006_unspeak","fowler1979_1991_critical","translation2024_intrinsic"]},{"id":"PR_UNTHINKABILITY","label":"Unthinkability of Heresy","type":"IdeologicalPrinciple","layer":"Orwell Appendix (1949)","domain":"Cognitive Control","description":"Primary goal of Newspeak: render any thought diverging from Ingsoc literally unthinkable, insofar as thought depends on words.","citation_ids":["orwell1949_appendix"]},{"id":"PR_REDUCTION","label":"Continuous Vocabulary Reduction","type":"IdeologicalPrinciple","layer":"Orwell Appendix (1949)","domain":"Lexicography","description":"Newspeak is the only language whose vocabulary shrinks every year. Each deletion narrows the area of choice and the temptation to think.","citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"PR_UNCONSCIOUSNESS","label":"Orthodoxy as Unconsciousness","type":"IdeologicalPrinciple","layer":"Orwell Appendix (1949)","domain":"Psycholinguistics","description":"Make speech issue automatically from the larynx without engaging higher brain centers\u2014rapid, staccato, reflex utterance of orthodox opinion.","citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"PR_PURGE_SECONDARY","label":"Purging of Secondary Meanings","type":"IdeologicalPrinciple","layer":"Orwell Appendix (1949)","domain":"Semantics","description":"Retained words are stripped of ambiguity, metaphor, and unorthodox secondary senses so every word carries a single rigid concept.","citation_ids":["orwell1949_appendix"]},{"id":"PR_IDEOLOGICAL_TRANS","label":"Ideological Translation","type":"IdeologicalPrinciple","layer":"Orwell Appendix (1949)","domain":"History & Literature","description":"Pre-1960 literature (e.g., Shakespeare, Milton, Jefferson) cannot be faithfully translated into Newspeak; it must be rewritten to praise Ingsoc before originals are destroyed.","citation_ids":["orwell1949_appendix"]},{"id":"PR_MEMORY_CONTROL","label":"Severing Link with the Past","type":"IdeologicalPrinciple","layer":"Orwell Appendix (1949)","domain":"Epistemology","description":"Once Oldspeak is forgotten (target c. 2050), surviving historical fragments become unintelligible and untranslatable, securing Party control over truth.","citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"VC_A","label":"A Vocabulary (Everyday Concrete)","type":"VocabularyClass","layer":"Orwell Appendix (1949)","domain":"Lexicon","description":"Minimal everyday words for concrete objects and physical actions (eating, drinking, working, gardening). Stripped of shades of meaning; unsuitable for philosophy, literature, or politics.","examples":["hit","run","dog","tree","sugar","house","field","knife","speakwrite"],"citation_ids":["orwell1949_appendix"]},{"id":"VC_B","label":"B Vocabulary (Political Compounds)","type":"VocabularyClass","layer":"Orwell Appendix (1949)","domain":"Lexicon","description":"Deliberately constructed political compound words designed to impose a desirable mental attitude. No B word is ideologically neutral; includes euphemisms, cynical frankness, ambivalent terms, and telescoped contractions.","examples":["goodthink","crimethink","doublethink","duckspeak","bellyfeel","joycamp","prolefeed","Minitrue","Minipax","Ingsoc"],"citation_ids":["orwell1949_appendix"]},{"id":"VC_C","label":"C Vocabulary (Scientific & Technical)","type":"VocabularyClass","layer":"Orwell Appendix (1949)","domain":"Lexicon","description":"Supplementary scientific and technical terms built from familiar roots, rigidly defined and compartmentalized into specialist lists. Deliberately omits any general term for 'Science' as a method of thought.","examples":["technical specialist terms (compartmentalized by field)"],"citation_ids":["orwell1949_appendix"]},{"id":"VC_OLDSPEAK","label":"Oldspeak (Standard English)","type":"VocabularyClass","layer":"Orwell Appendix (1949)","domain":"Lexicon","description":"Pre-Newspeak Standard English, still spoken in 1984 as the primary everyday medium but scheduled for total replacement by c. 2050.","citation_ids":["orwell1949_appendix"]},{"id":"VC_COUNTERLANG","label":"Counterlanguage / Unofficial Register","type":"VocabularyClass","layer":"Later Enhancements & Scholarship","domain":"Sociolinguistics","description":"Post-1949 scholarly addition (Young, 1991): real totalitarian regimes fail to achieve total lexical closure because citizens create ironic, skeptical counterlanguages when official speech clashes with reality.","citation_ids":["young1991_totalitarian","burgess1978_1985"]},{"id":"R_POS_INTERCHANGE","label":"Total Part-of-Speech Interchangeability","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Morphosyntax","description":"Any word in the language (even abstract function words like 'if' or 'when') can serve as noun, verb, adjective, or adverb. Eliminates distinct root pairs of noun/verb origin.","formal_pattern":"\u2200w \u2208 Lexicon: Cat(w) \u2287 {N, V, Adj, Adv}","examples":["think (N & V, replacing thought)","knife (N & V, replacing cut)"],"citation_ids":["orwell1949_appendix"]},{"id":"R_NV_UNIFICATION","label":"Noun-Verb Root Unification","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Morphology","description":"When a noun and verb share a root (or kindred meaning), only one form is kept with zero variation. No etymological principle governs which one survives.","formal_pattern":"{N_root, V_root} \u2192 single NV_stem","examples":["thought/think \u2192 think","cut/knife \u2192 knife"],"citation_ids":["orwell1949_appendix"]},{"id":"R_ADJ_FUL","label":"Uniform Adjective Formation (-ful)","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Morphology","description":"Productive adjectives are formed by suffixing -ful to a noun-verb stem. Only a tiny set of primitive adjectives (good, strong, big, black, soft) are retained.","formal_pattern":"Adj(w) = w + '-ful'","examples":["speed \u2192 speedful ('rapid')","goodthink \u2192 goodthinkful ('orthodox')","crimethink \u2192 crimethinkful"],"citation_ids":["orwell1949_appendix"]},{"id":"R_ADV_WISE","label":"Uniform Adverb Formation (-wise)","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Morphology","description":"Invariable adverb termination: all adverbs end in -wise. Existing Oldspeak adverbs (e.g., 'well', 'quickly') are purged.","formal_pattern":"Adv(w) = w + '-wise'","examples":["speed \u2192 speedwise ('quickly')","good \u2192 goodwise ('well')","full \u2192 fullwise ('completely')"],"citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"R_NEG_UN","label":"Universal Negation Prefix (un-)","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Morphology","description":"Any word in principle may be negated by prefixing un-, eliminating the need for non-political antonym pairs (only one pole is kept).","formal_pattern":"NEG(w) = 'un-' + w","examples":["good \u2192 ungood ('bad')","cold \u2192 uncold ('warm')","dark/light \u2192 unlight or undark","person \u2192 unperson"],"citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"R_INTENS_PLUS","label":"Intensification Prefixes (plus- / doubleplus-)","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Morphology","description":"Replaces 'very', 'more', 'extremely', and rich evaluative adjectives with strictly compositional scalar prefixes plus- and doubleplus-.","formal_pattern":"INTENS\u2081(w) = 'plus-' + w; INTENS\u2082(w) = 'doubleplus-' + w","examples":["pluscold ('very cold')","doublepluscold ('superlatively cold')","plusgood ('great')","doubleplusgood ('excellent')","doubleplusungood ('extremely bad')"],"citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"R_PREP_PREFIX","label":"Prepositional Prefix Modification","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Morphology","description":"Almost any word can be modified by directional or temporal prepositional prefixes (ante-, post-, up-, down-, etc.) to avoid multi-word phrases.","formal_pattern":"MOD(w) = p + w, p \u2208 {ante-, post-, up-, down-, ...}","examples":["antefiling ('before filing')","upsub ('submit upward to higher authority')"],"citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"R_REG_VERB","label":"Regularized Verb Inflection (-ed)","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Inflectional Morphology","description":"Preterite and past participle are identical and invariably formed with -ed across all non-auxiliary verbs. All strong/irregular forms are abolished.","formal_pattern":"PAST(v) = PP(v) = v + '-ed'","examples":["steal \u2192 stealed","think \u2192 thinked","swim \u2192 swimmed","give \u2192 gived","bring \u2192 bringed","speak \u2192 speaked","take \u2192 taked","goodthink \u2192 goodthinked"],"citation_ids":["orwell1949_appendix"]},{"id":"R_REG_PLURAL","label":"Regularized Noun Plurals (-s / -es)","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Inflectional Morphology","description":"All noun plurals are formed strictly by adding -s or -es. Irregular umlaut, -en, and voicing plurals are abolished.","formal_pattern":"PL(n) = n + ('-s' | '-es')","examples":["man \u2192 mans","ox \u2192 oxes","life \u2192 lifes"],"citation_ids":["orwell1949_appendix"]},{"id":"R_REG_COMP","label":"Regularized Comparatives & Superlatives (-er / -est)","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Inflectional Morphology","description":"All adjective comparisons take -er / -est. Suppletive forms (better/best) and analytic constructions (more/most) are eliminated.","formal_pattern":"COMP(a) = a + '-er'; SUP(a) = a + '-est'","examples":["good \u2192 gooder / goodest"],"citation_ids":["orwell1949_appendix"]},{"id":"R_ANTONYM_ELIM","label":"Pairwise Antonym Elimination","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Lexical Semantics","description":"For any natural pair of opposites, one lexeme is arbitrarily selected for deletion and reconstructed via un- applied to the survivor.","formal_pattern":"{X, Y_ant} \u2192 {X, un-X} (delete Y_ant)","examples":["{good, bad} \u2192 {good, ungood}","{cold, warm} \u2192 {cold, uncold}","{light, dark} \u2192 {light, unlight}"],"citation_ids":["orwell1949_appendix"]},{"id":"R_B_COMPOUND","label":"B-Vocabulary Mandatory Compounding","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Word Formation","description":"Every B-vocabulary word is a compound welded from two or more words or truncated morphemes into a single noun-verb that then inflects normally.","formal_pattern":"B_word = clip(w\u2081) \u2295 clip(w\u2082) [+ ...] \u2192 NV_stem","examples":["good + think \u2192 goodthink (goodthinked, goodthinking, goodthinkful, goodthinkwise, goodthinker)","belly + feel \u2192 bellyfeel"],"citation_ids":["orwell1949_appendix"]},{"id":"R_NON_ETYM","label":"Non-Etymological Ordering & Clipping","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Word Formation","description":"Component order and truncation in B words follow no etymological plan; constituents are ordered and mutilated solely for pronounceability and recognizability.","formal_pattern":"order(w\u2081, w\u2082) governed by phonology, not head-final/initial syntax","examples":["crimethink (crime + think) vs. thinkpol (think + pol[ice])"],"citation_ids":["orwell1949_appendix"]},{"id":"R_SYLLABIC_ABBR","label":"Syllabic Abbreviation / Telescoping","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Word Formation & Pragmatics","description":"Every organization, doctrine, country, institution, or department is reduced to the fewest syllables that preserve derivation, stripping away rich historical/ideological associations.","formal_pattern":"MultiWordName \u2192 2\u20133 syllable blend","examples":["Ministry of Truth \u2192 Minitrue","Records Department \u2192 Recdep","Fiction Department \u2192 Ficdep","Teleprogrammes Dept \u2192 Teledep","English Socialism \u2192 Ingsoc"],"citation_ids":["orwell1949_appendix"]},{"id":"R_EUPHONY","label":"Euphony & Rapid Pronounceability","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Phonology","description":"A word difficult to utter or liable to be misheard is ipso facto a bad word. Euphony outranks grammatical regularity whenever needed (except exactitude of meaning).","formal_pattern":"Euphony > Regularity (preserve MeaningExactness)","examples":["Minitrue \u2192 Minitruthful (not *Minitrueful)","Minipax \u2192 Minipeaceful (not *Minipaxful)","Miniluv \u2192 Minilovely (not *Miniloveful)"],"citation_ids":["orwell1949_appendix"]},{"id":"R_STACCATO","label":"Staccato Trochaic/Spondaic Rhythm","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Prosody","description":"B words favor 2\u20133 syllables with heavy equal stress on first and last syllables, producing a gabbling, staccato, monotonous delivery that bypasses reflection.","formal_pattern":"\u03c3\u0301 (\u03c3) \u03c3\u0301  (2\u20133 syllables, dual primary stress)","examples":["goodthink","Minipax","prolefeed","sexcrime","joycamp","Ingsoc","bellyfeel","thinkpol"],"citation_ids":["orwell1949_appendix"]},{"id":"R_BLANKET_WORD","label":"Blanket Ideological Subsumption","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Lexical Semantics","description":"A small number of broad B words absorb and cancel whole constellations of nuanced concepts (e.g., liberty/equality \u2192 crimethink; objectivity/rationalism \u2192 oldthink; all non-procreative sex \u2192 sexcrime).","formal_pattern":"\u22c3{c\u2081, c\u2082, ..., c\u2099} \u2192 single blanket lexeme","examples":["crimethink absorbs liberty/equality","oldthink absorbs objectivity/rationalism","sexcrime absorbs all non-procreative sex"],"citation_ids":["orwell1949_appendix"]},{"id":"R_AMBIVALENCE","label":"Ideological Ambivalence (In-Group / Out-Group)","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Pragmatics","description":"Certain B words flip evaluative polarity based on target: 'good' when applied to the Party, 'bad' when applied to enemies.","formal_pattern":"Eval(w, Party) = + ; Eval(w, Enemy) = -","examples":["duckspeak (praise as 'doubleplusgood duckspeaker', insult for enemies)"],"citation_ids":["orwell1949_appendix"]},{"id":"R_EUPHEMISM_INV","label":"Euphemistic Polarity Inversion","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Pragmatics & Semantics","description":"Official B names invert reality to mask coercion, war, torture, and scarcity behind reassuring positive roots.","formal_pattern":"Name(institution) = Label(opposite_function)","examples":["joycamp (forced-labour camp)","Minipax (Ministry of War)","Miniluv (torture & Thought Police)","Minitrue (propaganda & falsification)","Miniplenty (rationing & scarcity)"],"citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"R_TELEGRAPHIC","label":"Telegraphic / Cablese Working Compression","type":"Rule","layer":"Orwell Novel (1949)","domain":"Syntax & Discourse","description":"In bureaucratic directives (e.g., Times rewrite slips), articles, prepositions, and copulas are dropped to produce dense, unambiguous operational commands.","examples":["times 3.12.83 reporting bb dayorder doubleplusungood refs unpersons rewrite fullwise upsub antefiling"],"citation_ids":["orwell1949_novel"]},{"id":"R_C_COMPARTMENT","label":"C-Vocabulary Compartmentalization","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Sociolinguistics","description":"Scientific/technical terms are isolated into narrow specialist lists; no cross-disciplinary concept of 'Science' as a method exists.","citation_ids":["orwell1949_appendix"]},{"id":"R_SEMANTIC_BLEACH","label":"Semantic Purging & Narrowing","type":"Rule","layer":"Orwell Appendix (1949)","domain":"Lexical Semantics","description":"Politically dangerous senses are excised from surviving Oldspeak words, leaving only concrete physical or quantitative meanings.","examples":["free ('free from lice' only, not 'politically free')","equal (equal size/weight only, not 'politically equal')"],"citation_ids":["orwell1949_appendix"]},{"id":"EXC_CLOSED_CLASS","label":"Closed-Class Irregular Retention","type":"Exception","layer":"Orwell Appendix (1949)","domain":"Inflectional Morphology","description":"Pronouns, relatives, demonstrative adjectives, and auxiliary verbs (including 'to be') retain their ancient irregular inflections.","citation_ids":["orwell1949_appendix"]},{"id":"EXC_WHOM_SHALL","label":"Deletion of whom, shall, and should","type":"Exception","layer":"Orwell Appendix (1949)","domain":"Syntax","description":"Even within retained closed classes, 'whom' is replaced by 'who', and 'shall/should' are replaced by 'will/would'.","citation_ids":["orwell1949_appendix"]},{"id":"EXC_EUPHONY_OV","label":"Euphony Override of Regularity","type":"Exception","layer":"Orwell Appendix (1949)","domain":"Phonology / Morphology","description":"Extra letters or archaic stems may be inserted/retained to keep words easy to pronounce and clearly audible (commonest in B vocabulary).","examples":["Minitruthful","Minipeaceful","Minilovely"],"citation_ids":["orwell1949_appendix"]},{"id":"EXC_A_COMPOUND","label":"Non-Ideological A-Vocab Compounds","type":"Exception","layer":"Orwell Appendix (1949)","domain":"Word Formation","description":"Appendix footnote 2 notes that convenient everyday compounds like 'speakwrite' exist inside the A vocabulary without special ideological coloring.","examples":["speakwrite"],"citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"AF_UN","label":"un-","type":"Affix","layer":"Orwell Appendix (1949)","domain":"Prefix (Negation)","description":"Universal negation prefix replacing lexical antonyms.","examples":["ungood","uncold","unlight","unperson","unbellyfeel"],"citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"AF_PLUS","label":"plus-","type":"Affix","layer":"Orwell Appendix (1949)","domain":"Prefix (Intensifier)","description":"Scalar intensifier meaning 'very' or 'more'.","examples":["pluscold","plusgood"],"citation_ids":["orwell1949_appendix"]},{"id":"AF_DOUBLEPLUS","label":"doubleplus-","type":"Affix","layer":"Orwell Appendix (1949)","domain":"Prefix (Superlative Intensifier)","description":"Superlative intensifier meaning 'extremely' or 'superlatively'.","examples":["doublepluscold","doubleplusgood","doubleplusungood"],"citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"AF_ANTE","label":"ante-","type":"Affix","layer":"Orwell Appendix (1949)","domain":"Prefix (Temporal)","description":"Temporal prepositional prefix meaning 'before'.","examples":["antefiling"],"citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"AF_POST","label":"post-","type":"Affix","layer":"Orwell Appendix (1949)","domain":"Prefix (Temporal)","description":"Temporal prepositional prefix meaning 'after'.","citation_ids":["orwell1949_appendix"]},{"id":"AF_UP","label":"up-","type":"Affix","layer":"Orwell Appendix (1949)","domain":"Prefix (Directional)","description":"Directional/hierarchical prefix indicating 'above/upward'.","examples":["upsub"],"citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"AF_DOWN","label":"down-","type":"Affix","layer":"Orwell Appendix (1949)","domain":"Prefix (Directional)","description":"Directional/hierarchical prefix indicating 'below/downward'.","citation_ids":["orwell1949_appendix"]},{"id":"AF_MAL","label":"mal-","type":"Affix","layer":"Orwell Novel (1949)","domain":"Prefix (Evaluative)","description":"Indicates treasonous inaccuracy or discrepancy from current Party truth.","examples":["malreport","malquoted"],"citation_ids":["orwell1949_novel"]},{"id":"AF_OLD","label":"old-","type":"Affix","layer":"Orwell Appendix (1949)","domain":"Prefix (Evaluative)","description":"Derogatory reference to pre-Ingsoc ideas, speech, or eras.","examples":["oldspeak","oldthink","oldthinkers"],"citation_ids":["orwell1949_appendix"]},{"id":"AF_MINI","label":"mini-","type":"Affix","layer":"Orwell Appendix (1949)","domain":"Prefix (Syllabic Clip)","description":"Truncated form of 'Ministry of ...' used in institutional B-vocabulary blends.","examples":["Minitrue","Minipax","Miniluv","Miniplenty"],"citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"AF_FUL","label":"-ful","type":"Affix","layer":"Orwell Appendix (1949)","domain":"Suffix (Adjectival)","description":"Universal productive adjective suffix attached to noun-verb stems.","examples":["speedful","goodthinkful","Minitruthful","Minipeaceful"],"citation_ids":["orwell1949_appendix"]},{"id":"AF_WISE","label":"-wise","type":"Affix","layer":"Orwell Appendix (1949)","domain":"Suffix (Adverbial)","description":"Invariable productive adverb suffix replacing Oldspeak '-ly' and irregular adverbs.","examples":["speedwise","goodwise","goodthinkwise","fullwise"],"citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"AF_ED","label":"-ed","type":"Affix","layer":"Orwell Appendix (1949)","domain":"Suffix (Tense/Participle)","description":"Uniform preterite and past participle suffix for all regular/regularized verbs.","examples":["stealed","thinked","goodthinked"],"citation_ids":["orwell1949_appendix"]},{"id":"AF_S","label":"-s / -es","type":"Affix","layer":"Orwell Appendix (1949)","domain":"Suffix (Plural)","description":"Universal plural marker for all nouns.","examples":["mans","oxes","lifes","unpersons"],"citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"AF_ER_EST","label":"-er / -est","type":"Affix","layer":"Orwell Appendix (1949)","domain":"Suffix (Comparison)","description":"Universal comparative and superlative suffixes replacing better/best and more/most.","examples":["gooder","goodest"],"citation_ids":["orwell1949_appendix"]},{"id":"AF_AGENT_ER","label":"-er (Agentive)","type":"Affix","layer":"Orwell Appendix (1949)","domain":"Suffix (Nominal)","description":"Verbal noun agentive suffix illustrated in goodthinker, oldthinkers, and duckspeaker.","examples":["goodthinker","oldthinkers","duckspeaker"],"citation_ids":["orwell1949_appendix"]},{"id":"LX_GOODTHINK","label":"goodthink","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"orthodoxy / to think in an orthodox manner","description":"Canonical B-vocabulary noun-verb paradigm: goodthink, goodthinked, goodthinking, goodthinkful, goodthinkwise, goodthinker.","citation_ids":["orwell1949_appendix"]},{"id":"LX_CRIMETHINK","label":"crimethink","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"thoughtcrime; also absorbs liberty & equality","description":"Blanket B-vocabulary term for all unorthodox thoughts, absorbing political concepts of liberty and equality.","citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"LX_DOUBLETHINK","label":"doublethink","type":"Lexeme","layer":"Orwell Novel (1949)","oldspeak_equivalent":"simultaneously holding two contradictory beliefs as true","description":"Central cognitive mechanism of Ingsoc enabling Party members to avoid recognizing Oldspeak meanings or historical falsification.","citation_ids":["orwell1949_novel","orwell1949_appendix"]},{"id":"LX_DUCKSPEAK","label":"duckspeak","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"to quack like a duck (automatic vocalization)","description":"Ambivalent B word praising orthodox automatic speech ('doubleplusgood duckspeaker') and condemning enemies' speech.","citation_ids":["orwell1949_appendix"]},{"id":"LX_BELLYFEEL","label":"bellyfeel","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"blind, enthusiastic emotional acceptance","description":"Subtilized B word appearing in Times example 'Oldthinkers unbellyfeel Ingsoc'.","citation_ids":["orwell1949_appendix"]},{"id":"LX_OLDTHINK","label":"oldthink","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"pre-revolutionary ideas; objectivity & rationalism","description":"Blanket derogatory B term fusing wickedness/decadence with pre-Ingsoc objectivity and rationalism.","citation_ids":["orwell1949_appendix"]},{"id":"LX_SEXCRIME","label":"sexcrime","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"all sexual immorality / non-procreative sex","description":"Blanket B word covering fornication, adultery, homosexuality, and pleasure-seeking intercourse alike.","citation_ids":["orwell1949_appendix"]},{"id":"LX_GOODSEX","label":"goodsex","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"chastity / procreative marital duty","description":"B-vocabulary binary opposite of sexcrime: marital intercourse solely to beget children, without pleasure.","citation_ids":["orwell1949_appendix"]},{"id":"LX_PROLEFEED","label":"prolefeed","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"rubbishy entertainment and spurious news for the masses","description":"Frankly cynical B-vocabulary term acknowledging how Oceania pacifies the Proles.","citation_ids":["orwell1949_appendix"]},{"id":"LX_JOYCAMP","label":"joycamp","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"forced-labour camp","description":"Classic B-vocabulary euphemistic inversion masking brutality with positive lexical roots.","citation_ids":["orwell1949_appendix"]},{"id":"LX_INGSOC","label":"Ingsoc","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"English Socialism","description":"Telescoped two-syllable B word serving as the state ideology and absorbing the concept of 'Science'.","citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"LX_THINKPOL","label":"Thinkpol","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"Thought Police","description":"Non-etymological B-vocabulary contraction (contrast order with crimethink).","citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"LX_MINITRUE","label":"Minitrue / Minitruthful","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"Ministry of Truth (propaganda & falsification)","description":"Syllabic blend with euphonic irregular adjective Minitruthful (instead of *Minitrueful).","citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"LX_MINIPAX","label":"Minipax / Minipeaceful","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"Ministry of Peace (Ministry of War)","description":"Euphemistic inversion with euphonic irregular adjective Minipeaceful (instead of *Minipaxful).","citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"LX_MINILUV","label":"Miniluv / Minilovely","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"Ministry of Love (torture & law enforcement)","description":"Euphemistic inversion with euphonic irregular adjective Minilovely (instead of *Miniloveful).","citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"LX_MINIPLENTY","label":"Miniplenty","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"Ministry of Plenty (economic scarcity & rationing)","description":"Euphemistic syllabic blend controlling economic reality.","citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"LX_DEPTS","label":"Recdep / Ficdep / Teledep","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"Records / Fiction / Teleprogrammes Departments","description":"Institutional syllabic contractions inside Minitrue stripping historical associations.","citation_ids":["orwell1949_appendix"]},{"id":"LX_UNPERSON","label":"unperson","type":"Lexeme","layer":"Orwell Novel (1949)","oldspeak_equivalent":"person erased/vaporized from existence and records","description":"Un- negated noun denoting someone retroactively deleted from history.","citation_ids":["orwell1949_novel"]},{"id":"LX_SPEAKWRITE","label":"speakwrite","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"voice-to-text dictation machine","description":"A-vocabulary compound abbreviation cited in Appendix footnote 2 as non-ideological.","citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"LX_TIMES_SLIP","label":"upsub antefiling fullwise","type":"Lexeme","layer":"Orwell Novel (1949)","oldspeak_equivalent":"submit upward before filing, completely","description":"Illustrative telegraphic directive from the Times Records Dept (Part I, Ch. 4) combining prepositional prefixing, -wise adverbialization, and zero-article compression.","citation_ids":["orwell1949_novel"]},{"id":"LX_FREE","label":"free (purged)","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"physically unobstructed ('free from lice/weeds')","description":"Retained A-vocab word stripped of political and intellectual senses.","citation_ids":["orwell1949_appendix"]},{"id":"LX_EQUAL","label":"equal (purged)","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"identical in size, weight, or strength","description":"Retained word purged of political equality; 'All mans are equal' reads like 'All men are redhaired'.","citation_ids":["orwell1949_appendix"]},{"id":"LX_KNIFE","label":"knife (N/V)","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"knife (noun) + cut (verb)","description":"Demonstrates NV unification even where Oldspeak noun and verb are etymologically unrelated.","citation_ids":["orwell1949_appendix"]},{"id":"LX_THINK","label":"think (N/V)","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"think (verb) + thought (noun)","description":"Demonstrates same-root NV unification deleting the noun 'thought'.","citation_ids":["orwell1949_appendix"]},{"id":"LX_UNGOOD_SCALE","label":"doubleplusungood / ungood / plusgood / doubleplusgood","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"horrible / bad / great / excellent","description":"Compositional evaluative scale formed from a single root 'good' using un-, plus-, and doubleplus-.","citation_ids":["orwell1949_appendix","orwell1949_novel"]},{"id":"LX_REG_EXAMPLES","label":"stealed / thinked / mans / oxes / lifes / gooder / goodest","type":"Lexeme","layer":"Orwell Appendix (1949)","oldspeak_equivalent":"stole / thought / men / oxen / lives / better / best","description":"Canonical Appendix examples illustrating total verb, plural, and comparative regularization.","citation_ids":["orwell1949_appendix"]},{"id":"LX_BLACKWHITE","label":"blackwhite","type":"Lexeme","layer":"Orwell Novel (1949)","oldspeak_equivalent":"willingness to claim black is white when demanded by the Party","description":"B-vocabulary term from Goldstein's book denoting loyal contradiction of objective perception.","citation_ids":["orwell1949_novel"]},{"id":"LX_CRIMESTOP","label":"crimestop","type":"Lexeme","layer":"Orwell Novel (1949)","oldspeak_equivalent":"protective stupidity halting dangerous thoughts","description":"Instinctive mental brake preventing heretical reasoning from starting.","citation_ids":["orwell1949_novel"]},{"id":"LX_OWNLIFE","label":"ownlife","type":"Lexeme","layer":"Orwell Novel (1949)","oldspeak_equivalent":"individualism and eccentricity","description":"Derogatory B-vocab compound stigmatizing privacy and solitary hobbies.","citation_ids":["orwell1949_novel"]},{"id":"LX_FACECRIME","label":"facecrime","type":"Lexeme","layer":"Orwell Novel (1949)","oldspeak_equivalent":"wearing an improper facial expression","description":"B-vocab compound criminalizing involuntary micro-expressions.","citation_ids":["orwell1949_novel"]},{"id":"LX_ARTSEM","label":"artsem","type":"Lexeme","layer":"Orwell Novel (1949)","oldspeak_equivalent":"artificial insemination","description":"Telescoped compound replacing natural procreation with state-mandated reproduction.","citation_ids":["orwell1949_novel"]},{"id":"LX_MALREPORT","label":"malreport / malquoted","type":"Lexeme","layer":"Orwell Novel (1949)","oldspeak_equivalent":"erroneous or outdated report/quotation","description":"Telegraphic mal- forms marking records contradicting current Party orthodoxy.","citation_ids":["orwell1949_novel"]},{"id":"DEL_BAD","label":"bad","type":"DeletedConcept","layer":"Orwell Appendix (1949)","description":"Purged antonym replaced by ungood.","citation_ids":["orwell1949_appendix"]},{"id":"DEL_THOUGHT","label":"thought (noun)","type":"DeletedConcept","layer":"Orwell Appendix (1949)","description":"Purged noun replaced by noun-verb think.","citation_ids":["orwell1949_appendix"]},{"id":"DEL_CUT","label":"cut (verb)","type":"DeletedConcept","layer":"Orwell Appendix (1949)","description":"Purged verb replaced by noun-verb knife.","citation_ids":["orwell1949_appendix"]},{"id":"DEL_WARM","label":"warm","type":"DeletedConcept","layer":"Orwell Appendix (1949)","description":"Purged antonym replaced by uncold.","citation_ids":["orwell1949_appendix"]},{"id":"DEL_WELL","label":"well (adverb)","type":"DeletedConcept","layer":"Orwell Appendix (1949)","description":"Purged irregular adverb replaced by goodwise.","citation_ids":["orwell1949_appendix"]},{"id":"DEL_WHOM_SHALL","label":"whom / shall / should","type":"DeletedConcept","layer":"Orwell Appendix (1949)","description":"Pruned closed-class forms replaced by who / will / would.","citation_ids":["orwell1949_appendix"]},{"id":"DEL_IRREG_FORMS","label":"swam, gave, brought, spoke, taken, better, best","type":"DeletedConcept","layer":"Orwell Appendix (1949)","description":"All irregular verb past/participle forms, umlaut plurals, and suppletive comparatives purged.","citation_ids":["orwell1949_appendix"]},{"id":"DEL_LIBERTY_EQ","label":"liberty & political equality","type":"DeletedConcept","layer":"Orwell Appendix (1949)","description":"Absorbed and erased by blanket term crimethink; political sense excised from 'free' and 'equal'.","citation_ids":["orwell1949_appendix"]},{"id":"DEL_OBJ_RAT","label":"objectivity & rationalism","type":"DeletedConcept","layer":"Orwell Appendix (1949)","description":"Absorbed and erased by blanket term oldthink.","citation_ids":["orwell1949_appendix"]},{"id":"DEL_SCIENCE","label":"Science (as habit of mind)","type":"DeletedConcept","layer":"Orwell Appendix (1949)","description":"No Newspeak word exists; sufficiently covered by Ingsoc and compartmentalized C lists.","citation_ids":["orwell1949_appendix"]},{"id":"DEL_VIRTUES","label":"honour, justice, morality, democracy, religion, internationalism","type":"DeletedConcept","layer":"Orwell Appendix (1949)","description":"Abstract humanist/civic nouns outright abolished from the Eleventh Edition.","citation_ids":["orwell1949_appendix"]},{"id":"DEL_SEX_TAX","label":"fornication, adultery, homosexuality (distinct labels)","type":"DeletedConcept","layer":"Orwell Appendix (1949)","description":"Collapsed into single undifferentiated category sexcrime outside narrow C-vocabulary manuals.","citation_ids":["orwell1949_appendix"]},{"id":"ANT_GESTAPO","label":"Nazi Abbreviations (Nazi, Gestapo)","type":"HistoricalAntecedent","layer":"Orwell Antecedents & Essays","year":"1933-1945","description":"Explicitly cited in the Appendix as early twentieth-century totalitarian telescoped words.","citation_ids":["orwell1949_appendix","young1991_totalitarian","klemperer1947_lti"]},{"id":"ANT_SOVIET","label":"Soviet Contractions (Comintern, Agitprop, Inprecorr, Politburo, Kolkhoz)","type":"HistoricalAntecedent","layer":"Orwell Antecedents & Essays","year":"1917-1949","description":"Syllabic bureaucratic contractions analyzed by Orwell (Appendix) and Young (1991) for stripping historical associations.","citation_ids":["orwell1949_appendix","young1991_totalitarian"]},{"id":"ANT_BASIC","label":"Basic English (C. K. Ogden)","type":"HistoricalAntecedent","layer":"Orwell Antecedents & Essays","year":"1930","description":"850-word simplified English that Orwell engaged with at the BBC and inverted as a conceptual foil for Newspeak.","citation_ids":["ogden1930_basic","orwell1946_politics"]},{"id":"ANT_ESPERANTO","label":"Esperanto Agglutination (mal- prefix)","type":"HistoricalAntecedent","layer":"Orwell Antecedents & Essays","year":"1887 / 1983","description":"Parallel antonymic prefixation (malbona \u2194 ungood); Verloren van Themaat (1983) notes Newspeak as an 'anti-Esperanto'.","citation_ids":["verloren1983_esperanto"]},{"id":"ANT_POLITICS_ESSAY","label":"Politics and the English Language","type":"HistoricalAntecedent","layer":"Orwell Antecedents & Essays","year":"1946","description":"Orwell's essay diagnosing dying metaphors, pretentious diction, and meaningless words as reciprocal causes of political decay.","citation_ids":["orwell1946_politics"]},{"id":"ENH_LTI","label":"LTI Philological Model (Klemperer)","type":"Enhancement","layer":"Later Enhancements & Scholarship","year":"1947 / 2000","domain":"Historical Philology","description":"Empirical confirmation and expansion of Newspeak-like mechanisms in real Nazi German: mechanical repetition, euphemistic camouflage, acronymic distancing, and semantic narrowing.","citation_ids":["klemperer1947_lti"]},{"id":"ENH_COUNTERLANG","label":"Totalitarian Language & Counterlanguages (Young)","type":"Enhancement","layer":"Later Enhancements & Scholarship","year":"1991","domain":"Historical Sociolinguistics","description":"Crucial enhancement showing that real totalitarian rhetoric breeds skepticism and ironic 'counterlanguages' that reinscribe suppressed reality, limiting Newspeak's theoretical closure.","citation_ids":["young1991_totalitarian","burgess1978_1985"]},{"id":"ENH_CRITICAL_LING","label":"Critical Linguistics & CDA (Fowler, Hodge, Kress)","type":"Enhancement","layer":"Later Enhancements & Scholarship","year":"1979 / 1991","domain":"Discourse Analysis","description":"Extends Orwell's lexical rules into syntax and news discourse via nominalization, agentless passives, over-lexicalization, and re-lexicalization.","formal_pattern":"Agent-obscuring passive / nominalization + re-lexicalization","citation_ids":["fowler1979_1991_critical"]},{"id":"ENH_JARGON_DICT","label":"Institutional Jargon Extension (Green)","type":"Enhancement","layer":"Later Enhancements & Scholarship","year":"1984","domain":"Lexicography","description":"Maps modern bureaucratic, military, corporate, and political jargon as diffused, real-world realizations of B and C vocabularies.","citation_ids":["green1984_jargon"]},{"id":"ENH_DOUBLESPEAK","label":"Doublespeak 4-Part Typology (Lutz)","type":"Enhancement","layer":"Later Enhancements & Scholarship","year":"1989","domain":"Rhetoric & Pragmatics","description":"Operationalizes Orwellian language into four testable categories: (1) Euphemism, (2) Jargon, (3) Gobbledygook / Bureaucratese, and (4) Inflated Language.","examples":["revenue enhancement (taxes)","terminal living (dying)","collateral damage"],"citation_ids":["lutz1989_doublespeak"]},{"id":"ENH_UNSPEAK","label":"Unspeak: Presuppositional Framing (Poole)","type":"Enhancement","layer":"Later Enhancements & Scholarship","year":"2006","domain":"Pragmatics & Media","description":"Modernizes Newspeak for non-totalitarian media: instead of deleting words, 'Unspeak' uses a single loaded word/phrase to embed ideological presuppositions and preempt counter-argument.","citation_ids":["poole2006_unspeak"]},{"id":"ENH_SILENCE","label":"Strategic & Implicit Silence (Dimitrov)","type":"Enhancement","layer":"Later Enhancements & Scholarship","year":"2019","domain":"Strategic Communication","description":"Extends lexical erasure to modern PR/politics: omitting frames, saturating channels with bland discourse, and controlling which questions remain askable.","citation_ids":["dimitrov2019_silence"]},{"id":"ENH_WHORF_CRITIQUE","label":"Determinism Critique & Mentalese (Chomsky, Pullum, Pinker)","type":"Enhancement","layer":"Later Enhancements & Scholarship","year":"1979-1994","domain":"Cognitive Linguistics","description":"Rejects strong linguistic determinism (eliminating a word does not eliminate the innate concept in 'mentalese'), while leaving weak framing/accessibility effects (relativity) plausible.","citation_ids":["chomsky1979_language","pullum1989_eskimo","pinker1994_instinct"]},{"id":"ENH_NEOLOGISM_TAX","label":"Seven-Type Neologism Taxonomy (Praditya)","type":"Enhancement","layer":"Later Enhancements & Scholarship","year":"2020","domain":"Lexicology & Translation","description":"Formalizes Newspeak word-formation into seven neologism categories and documents cross-linguistic translation strategies.","citation_ids":["praditya2020_neologisms","translation2024_intrinsic"]},{"id":"ENH_RULE_CONSISTENCY","label":"Cross-Linguistic Rule-Consistency Constraint (2024)","type":"Enhancement","layer":"Later Enhancements & Scholarship","year":"2024","domain":"Translation & Morphology","description":"Formalizes that preserving Newspeak's ideological rigidity in translation requires strict rule consistency (e.g., translating doubleplusungood with the same negative/intensifier morphemes as ungood/plusgood, not ad-hoc 'doublebad').","formal_pattern":"T(doubleplus- + un- + X) = T_int2 \u2295 T_neg \u2295 T(X)","citation_ids":["translation2024_intrinsic"]}],"edges":[{"id":"E001","source":"VC_A","target":"SRC_APPENDIX","relation":"ATTESTED_IN","citation_ids":["orwell1949_appendix"]},{"id":"E002","source":"VC_B","target":"SRC_APPENDIX","relation":"ATTESTED_IN","citation_ids":["orwell1949_appendix"]},{"id":"E003","source":"VC_C","target":"SRC_APPENDIX","relation":"ATTESTED_IN","citation_ids":["orwell1949_appendix"]},{"id":"E004","source":"VC_COUNTERLANG","target":"SRC_ENHANCEMENTS","relation":"ATTESTED_IN","citation_ids":["young1991_totalitarian"]},{"id":"E010","source":"VC_A","target":"PR_PURGE_SECONDARY","relation":"GOVERNED_BY","citation_ids":["orwell1949_appendix"]},{"id":"E011","source":"VC_A","target":"PR_REDUCTION","relation":"GOVERNED_BY","citation_ids":["orwell1949_appendix"]},{"id":"E012","source":"VC_B","target":"PR_UNTHINKABILITY","relation":"GOVERNED_BY","citation_ids":["orwell1949_appendix"]},{"id":"E013","source":"VC_B","target":"PR_UNCONSCIOUSNESS","relation":"GOVERNED_BY","citation_ids":["orwell1949_appendix"]},{"id":"E014","source":"VC_C","target":"PR_PURGE_SECONDARY","relation":"GOVERNED_BY","citation_ids":["orwell1949_appendix"]},{"id":"E015","source":"PR_IDEOLOGICAL_TRANS","target":"PR_MEMORY_CONTROL","relation":"GOVERNED_BY","citation_ids":["orwell1949_appendix"]},{"id":"E016","source":"PR_REDUCTION","target":"PR_UNTHINKABILITY","relation":"GOVERNED_BY","citation_ids":["orwell1949_appendix"]},{"id":"E017","source":"PR_UNCONSCIOUSNESS","target":"PR_UNTHINKABILITY","relation":"GOVERNED_BY","citation_ids":["orwell1949_appendix"]},{"id":"E020","source":"R_POS_INTERCHANGE","target":"VC_A","relation":"APPLIES_TO","citation_ids":["orwell1949_appendix"]},{"id":"E021","source":"R_POS_INTERCHANGE","target":"VC_B","relation":"APPLIES_TO","citation_ids":["orwell1949_appendix"]},{"id":"E022","source":"R_POS_INTERCHANGE","target":"VC_C","relation":"APPLIES_TO","citation_ids":["orwell1949_appendix"]},{"id":"E023","source":"R_NV_UNIFICATION","target":"R_POS_INTERCHANGE","relation":"SUBCLASS_OF","citation_ids":["orwell1949_appendix"]},{"id":"E024","source":"R_ADJ_FUL","target":"AF_FUL","relation":"USES_AFFIX","citation_ids":["orwell1949_appendix"]},{"id":"E025","source":"R_ADV_WISE","target":"AF_WISE","relation":"USES_AFFIX","citation_ids":["orwell1949_appendix"]},{"id":"E026","source":"R_NEG_UN","target":"AF_UN","relation":"USES_AFFIX","citation_ids":["orwell1949_appendix"]},{"id":"E027","source":"R_INTENS_PLUS","target":"AF_PLUS","relation":"USES_AFFIX","citation_ids":["orwell1949_appendix"]},{"id":"E028","source":"R_INTENS_PLUS","target":"AF_DOUBLEPLUS","relation":"USES_AFFIX","citation_ids":["orwell1949_appendix"]},{"id":"E029","source":"R_PREP_PREFIX","target":"AF_ANTE","relation":"USES_AFFIX","citation_ids":["orwell1949_appendix"]},{"id":"E030","source":"R_PREP_PREFIX","target":"AF_POST","relation":"USES_AFFIX","citation_ids":["orwell1949_appendix"]},{"id":"E031","source":"R_PREP_PREFIX","target":"AF_UP","relation":"USES_AFFIX","citation_ids":["orwell1949_appendix"]},{"id":"E032","source":"R_PREP_PREFIX","target":"AF_DOWN","relation":"USES_AFFIX","citation_ids":["orwell1949_appendix"]},{"id":"E033","source":"R_REG_VERB","target":"AF_ED","relation":"USES_AFFIX","citation_ids":["orwell1949_appendix"]},{"id":"E034","source":"R_REG_PLURAL","target":"AF_S","relation":"USES_AFFIX","citation_ids":["orwell1949_appendix"]},{"id":"E035","source":"R_REG_COMP","target":"AF_ER_EST","relation":"USES_AFFIX","citation_ids":["orwell1949_appendix"]},{"id":"E036","source":"R_SYLLABIC_ABBR","target":"AF_MINI","relation":"USES_AFFIX","citation_ids":["orwell1949_appendix"]},{"id":"E037","source":"R_ANTONYM_ELIM","target":"R_NEG_UN","relation":"DERIVES_FROM","citation_ids":["orwell1949_appendix"]},{"id":"E038","source":"R_B_COMPOUND","target":"VC_B","relation":"APPLIES_TO","citation_ids":["orwell1949_appendix"]},{"id":"E039","source":"R_NON_ETYM","target":"VC_B","relation":"APPLIES_TO","citation_ids":["orwell1949_appendix"]},{"id":"E040","source":"R_SYLLABIC_ABBR","target":"VC_B","relation":"APPLIES_TO","citation_ids":["orwell1949_appendix"]},{"id":"E041","source":"R_STACCATO","target":"PR_UNCONSCIOUSNESS","relation":"GOVERNED_BY","citation_ids":["orwell1949_appendix"]},{"id":"E042","source":"R_BLANKET_WORD","target":"VC_B","relation":"APPLIES_TO","citation_ids":["orwell1949_appendix"]},{"id":"E043","source":"R_AMBIVALENCE","target":"VC_B","relation":"APPLIES_TO","citation_ids":["orwell1949_appendix"]},{"id":"E044","source":"R_EUPHEMISM_INV","target":"VC_B","relation":"APPLIES_TO","citation_ids":["orwell1949_appendix"]},{"id":"E045","source":"R_C_COMPARTMENT","target":"VC_C","relation":"APPLIES_TO","citation_ids":["orwell1949_appendix"]},{"id":"E046","source":"R_SEMANTIC_BLEACH","target":"VC_A","relation":"APPLIES_TO","citation_ids":["orwell1949_appendix"]},{"id":"E047","source":"R_SEMANTIC_BLEACH","target":"VC_C","relation":"APPLIES_TO","citation_ids":["orwell1949_appendix"]},{"id":"E048","source":"R_TELEGRAPHIC","target":"SRC_NOVEL","relation":"ATTESTED_IN","citation_ids":["orwell1949_novel"]},{"id":"E050","source":"R_REG_VERB","target":"EXC_CLOSED_CLASS","relation":"HAS_EXCEPTION","citation_ids":["orwell1949_appendix"]},{"id":"E051","source":"EXC_CLOSED_CLASS","target":"EXC_WHOM_SHALL","relation":"HAS_EXCEPTION","citation_ids":["orwell1949_appendix"]},{"id":"E052","source":"R_EUPHONY","target":"R_ADJ_FUL","relation":"OVERRIDES","rationale":"Euphony outranks regularity in B words (e.g., Minitruthful, Minilovely).","citation_ids":["orwell1949_appendix"]},{"id":"E053","source":"R_EUPHONY","target":"R_REG_VERB","relation":"OVERRIDES","rationale":"Regularity of grammar is sacrificed whenever necessary for ease of pronunciation.","citation_ids":["orwell1949_appendix"]},{"id":"E054","source":"EXC_EUPHONY_OV","target":"R_EUPHONY","relation":"DERIVES_FROM","citation_ids":["orwell1949_appendix"]},{"id":"E055","source":"EXC_A_COMPOUND","target":"R_B_COMPOUND","relation":"HAS_EXCEPTION","citation_ids":["orwell1949_appendix"]},{"id":"E060","source":"R_ANTONYM_ELIM","target":"DEL_BAD","relation":"ELIMINATES","citation_ids":["orwell1949_appendix"]},{"id":"E061","source":"R_ANTONYM_ELIM","target":"DEL_WARM","relation":"ELIMINATES","citation_ids":["orwell1949_appendix"]},{"id":"E062","source":"R_NV_UNIFICATION","target":"DEL_THOUGHT","relation":"ELIMINATES","citation_ids":["orwell1949_appendix"]},{"id":"E063","source":"R_NV_UNIFICATION","target":"DEL_CUT","relation":"ELIMINATES","citation_ids":["orwell1949_appendix"]},{"id":"E064","source":"R_ADV_WISE","target":"DEL_WELL","relation":"ELIMINATES","citation_ids":["orwell1949_appendix"]},{"id":"E065","source":"EXC_WHOM_SHALL","target":"DEL_WHOM_SHALL","relation":"ELIMINATES","citation_ids":["orwell1949_appendix"]},{"id":"E066","source":"R_REG_VERB","target":"DEL_IRREG_FORMS","relation":"ELIMINATES","citation_ids":["orwell1949_appendix"]},{"id":"E067","source":"R_REG_PLURAL","target":"DEL_IRREG_FORMS","relation":"ELIMINATES","citation_ids":["orwell1949_appendix"]},{"id":"E068","source":"R_REG_COMP","target":"DEL_IRREG_FORMS","relation":"ELIMINATES","citation_ids":["orwell1949_appendix"]},{"id":"E069","source":"LX_CRIMETHINK","target":"DEL_LIBERTY_EQ","relation":"ELIMINATES","citation_ids":["orwell1949_appendix"]},{"id":"E070","source":"LX_OLDTHINK","target":"DEL_OBJ_RAT","relation":"ELIMINATES","citation_ids":["orwell1949_appendix"]},{"id":"E071","source":"LX_INGSOC","target":"DEL_SCIENCE","relation":"REPLACES","citation_ids":["orwell1949_appendix"]},{"id":"E072","source":"R_BLANKET_WORD","target":"DEL_VIRTUES","relation":"ELIMINATES","citation_ids":["orwell1949_appendix"]},{"id":"E073","source":"LX_SEXCRIME","target":"DEL_SEX_TAX","relation":"ELIMINATES","citation_ids":["orwell1949_appendix"]},{"id":"E080","source":"LX_GOODTHINK","target":"R_B_COMPOUND","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E081","source":"LX_GOODTHINK","target":"AF_AGENT_ER","relation":"USES_AFFIX","citation_ids":["orwell1949_appendix"]},{"id":"E082","source":"LX_GOODTHINK","target":"AF_FUL","relation":"USES_AFFIX","citation_ids":["orwell1949_appendix"]},{"id":"E083","source":"LX_GOODTHINK","target":"AF_WISE","relation":"USES_AFFIX","citation_ids":["orwell1949_appendix"]},{"id":"E084","source":"LX_CRIMETHINK","target":"R_BLANKET_WORD","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E085","source":"LX_CRIMETHINK","target":"R_NON_ETYM","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E086","source":"LX_THINKPOL","target":"R_NON_ETYM","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E087","source":"LX_DUCKSPEAK","target":"R_AMBIVALENCE","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E088","source":"LX_DUCKSPEAK","target":"PR_UNCONSCIOUSNESS","relation":"GOVERNED_BY","citation_ids":["orwell1949_appendix"]},{"id":"E089","source":"LX_BELLYFEEL","target":"R_B_COMPOUND","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E090","source":"LX_OLDTHINK","target":"AF_OLD","relation":"USES_AFFIX","citation_ids":["orwell1949_appendix"]},{"id":"E091","source":"LX_OLDTHINK","target":"R_BLANKET_WORD","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E092","source":"LX_SEXCRIME","target":"R_BLANKET_WORD","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E093","source":"LX_GOODSEX","target":"VC_B","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E094","source":"LX_PROLEFEED","target":"R_STACCATO","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E095","source":"LX_JOYCAMP","target":"R_EUPHEMISM_INV","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E096","source":"LX_MINITRUE","target":"EXC_EUPHONY_OV","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E097","source":"LX_MINIPAX","target":"R_EUPHEMISM_INV","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E098","source":"LX_MINIPAX","target":"EXC_EUPHONY_OV","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E099","source":"LX_MINILUV","target":"R_EUPHEMISM_INV","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E100","source":"LX_MINILUV","target":"EXC_EUPHONY_OV","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E101","source":"LX_MINIPLENTY","target":"R_EUPHEMISM_INV","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E102","source":"LX_DEPTS","target":"R_SYLLABIC_ABBR","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E103","source":"LX_INGSOC","target":"R_SYLLABIC_ABBR","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E104","source":"LX_SPEAKWRITE","target":"EXC_A_COMPOUND","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E105","source":"LX_UNPERSON","target":"AF_UN","relation":"USES_AFFIX","citation_ids":["orwell1949_novel"]},{"id":"E106","source":"LX_TIMES_SLIP","target":"R_TELEGRAPHIC","relation":"EXAMPLE_OF","citation_ids":["orwell1949_novel"]},{"id":"E107","source":"LX_TIMES_SLIP","target":"R_PREP_PREFIX","relation":"EXAMPLE_OF","citation_ids":["orwell1949_novel"]},{"id":"E108","source":"LX_FREE","target":"R_SEMANTIC_BLEACH","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E109","source":"LX_EQUAL","target":"R_SEMANTIC_BLEACH","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E110","source":"LX_KNIFE","target":"R_NV_UNIFICATION","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E111","source":"LX_THINK","target":"R_NV_UNIFICATION","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E112","source":"LX_UNGOOD_SCALE","target":"R_INTENS_PLUS","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E113","source":"LX_UNGOOD_SCALE","target":"R_NEG_UN","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E114","source":"LX_REG_EXAMPLES","target":"R_REG_VERB","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E115","source":"LX_REG_EXAMPLES","target":"R_REG_PLURAL","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E116","source":"LX_REG_EXAMPLES","target":"R_REG_COMP","relation":"EXAMPLE_OF","citation_ids":["orwell1949_appendix"]},{"id":"E117","source":"LX_DOUBLETHINK","target":"PR_MEMORY_CONTROL","relation":"GOVERNED_BY","citation_ids":["orwell1949_novel"]},{"id":"E118","source":"LX_BLACKWHITE","target":"LX_DOUBLETHINK","relation":"DERIVES_FROM","citation_ids":["orwell1949_novel"]},{"id":"E119","source":"LX_CRIMESTOP","target":"PR_UNTHINKABILITY","relation":"GOVERNED_BY","citation_ids":["orwell1949_novel"]},{"id":"E120","source":"LX_OWNLIFE","target":"VC_B","relation":"EXAMPLE_OF","citation_ids":["orwell1949_novel"]},{"id":"E121","source":"LX_FACECRIME","target":"VC_B","relation":"EXAMPLE_OF","citation_ids":["orwell1949_novel"]},{"id":"E122","source":"LX_ARTSEM","target":"R_SYLLABIC_ABBR","relation":"EXAMPLE_OF","citation_ids":["orwell1949_novel"]},{"id":"E123","source":"LX_MALREPORT","target":"AF_MAL","relation":"USES_AFFIX","citation_ids":["orwell1949_novel"]},{"id":"E130","source":"R_SYLLABIC_ABBR","target":"ANT_GESTAPO","relation":"DERIVES_FROM","citation_ids":["orwell1949_appendix","young1991_totalitarian"]},{"id":"E131","source":"R_SYLLABIC_ABBR","target":"ANT_SOVIET","relation":"DERIVES_FROM","citation_ids":["orwell1949_appendix","young1991_totalitarian"]},{"id":"E132","source":"PR_REDUCTION","target":"ANT_BASIC","relation":"DERIVES_FROM","citation_ids":["ogden1930_basic"]},{"id":"E133","source":"R_NEG_UN","target":"ANT_ESPERANTO","relation":"DERIVES_FROM","citation_ids":["verloren1983_esperanto"]},{"id":"E134","source":"PR_UNTHINKABILITY","target":"ANT_POLITICS_ESSAY","relation":"DERIVES_FROM","citation_ids":["orwell1946_politics"]},{"id":"E140","source":"ENH_LTI","target":"R_EUPHEMISM_INV","relation":"ENHANCES","citation_ids":["klemperer1947_lti"]},{"id":"E141","source":"ENH_LTI","target":"ANT_GESTAPO","relation":"EXTENDS_TO","citation_ids":["klemperer1947_lti"]},{"id":"E142","source":"ENH_COUNTERLANG","target":"VC_COUNTERLANG","relation":"PRODUCES","citation_ids":["young1991_totalitarian"]},{"id":"E143","source":"ENH_COUNTERLANG","target":"PR_UNTHINKABILITY","relation":"CRITIQUES","rationale":"Real totalitarian rhetoric triggers ironic counterlanguages rather than total thought-closure.","citation_ids":["young1991_totalitarian"]},{"id":"E144","source":"ENH_CRITICAL_LING","target":"R_SEMANTIC_BLEACH","relation":"ENHANCES","rationale":"Adds syntactic tools (nominalization, agentless passives) and over-/re-lexicalization.","citation_ids":["fowler1979_1991_critical"]},{"id":"E145","source":"ENH_CRITICAL_LING","target":"VC_B","relation":"EXTENDS_TO","citation_ids":["fowler1979_1991_critical"]},{"id":"E146","source":"ENH_JARGON_DICT","target":"VC_C","relation":"EXTENDS_TO","citation_ids":["green1984_jargon"]},{"id":"E147","source":"ENH_DOUBLESPEAK","target":"R_EUPHEMISM_INV","relation":"ENHANCES","rationale":"Expands euphemism into a 4-part typology adding jargon, gobbledygook, and inflated language.","citation_ids":["lutz1989_doublespeak"]},{"id":"E148","source":"ENH_UNSPEAK","target":"R_BLANKET_WORD","relation":"ENHANCES","rationale":"Shows single loaded terms can preempt debate in open media without deleting Oldspeak synonyms.","citation_ids":["poole2006_unspeak"]},{"id":"E149","source":"ENH_SILENCE","target":"PR_REDUCTION","relation":"EXTENDS_TO","rationale":"Extends lexical deletion to strategic omission and agenda-framing silence.","citation_ids":["dimitrov2019_silence"]},{"id":"E150","source":"ENH_WHORF_CRITIQUE","target":"PR_UNTHINKABILITY","relation":"CRITIQUES","rationale":"Strong linguistic determinism fails because conceptual thought ('mentalese') exists independently of lexical inventory.","citation_ids":["chomsky1979_language","pullum1989_eskimo","pinker1994_instinct"]},{"id":"E151","source":"ENH_NEOLOGISM_TAX","target":"R_B_COMPOUND","relation":"ENHANCES","citation_ids":["praditya2020_neologisms","translation2024_intrinsic"]},{"id":"E152","source":"ENH_RULE_CONSISTENCY","target":"R_NEG_UN","relation":"ENHANCES","citation_ids":["translation2024_intrinsic"]},{"id":"E153","source":"ENH_RULE_CONSISTENCY","target":"R_INTENS_PLUS","relation":"ENHANCES","citation_ids":["translation2024_intrinsic"]}],"sources":[{"id":"orwell1949_appendix","category":"Primary Source","authors":["George Orwell"],"year":1949,"title":"Appendix: The Principles of Newspeak (in Nineteen Eighty-Four)","venue":"Secker & Warburg (1st ed., London); Penguin Books (1990 ed., ISBN 0-14-012671-6)","url":"https://orwell.ru/library/novels/1984/english/en_app","scope":"Canonical specification of Newspeak A, B, and C vocabularies, POS interchangeability, affixation, inflectional regularity, exceptions, euphony, syllabic abbreviation, ideological translation, and 2050 adoption target."},{"id":"orwell1949_novel","category":"Primary Source","authors":["George Orwell"],"year":1949,"title":"Nineteen Eighty-Four (Main Narrative: esp. Part I, Ch. 4\u20135; Part II, Ch. 9)","venue":"Secker & Warburg, London","url":"https://orwell.ru/library/novels/1984/","scope":"In-world attestations including Syme's discussion of the 11th Edition, telescreen/Times telegraphic orders (e.g., 'upsub antefiling', 'fullwise', 'bb dayorder'), doublethink, blackwhite, crimestop, ownlife, facecrime, unperson, artsem, vaporize, and ministry names."},{"id":"orwell1946_politics","category":"Orwell Essay / Precursor","authors":["George Orwell"],"year":1946,"title":"Politics and the English Language","venue":"Horizon, Vol. 13, Issue 76 (April 1946)","url":"https://en.wikipedia.org/wiki/Newspeak","scope":"Precursor essay arguing that political orthodoxy degrades language ('dying metaphors', 'pretentious diction', 'meaningless words') and that corrupt language in turn corrupts thought."},{"id":"ogden1930_basic","category":"Historical Antecedent","authors":["C. K. Ogden"],"year":1930,"title":"Basic English: A General Introduction with Rules and Grammar","venue":"Kegan Paul, Trench, Trubner & Co., London","url":"https://darcymoore.net/2022/04/18/orwell-newspeak-esperanto/","scope":"850-word controlled English vocabulary that influenced Orwell's BBC-era experimentation with stripped-down English and served as a structural foil for Newspeak's lexicon reduction."},{"id":"klemperer1947_lti","category":"Scholarly Philology","authors":["Victor Klemperer"],"year":1947,"title":"LTI \u2013 Lingua Tertii Imperii: Notizbuch eines Philologen (English trans. Martin Brady, 2000)","venue":"Aufbau-Verlag (1947); Athlone Press (2000, ISBN 0-485-11526-3)","url":"https://en.wikipedia.org/wiki/Newspeak","scope":"Empirical philological documentation of Nazi German language manipulation\u2014euphemisms, mechanical repetition, acronyms/abbreviations, and semantic narrowing."},{"id":"chomsky1979_language","category":"Linguistic Critique","authors":["Noam Chomsky"],"year":1979,"title":"Language and Responsibility (and universalist critiques of strong linguistic determinism)","venue":"Pantheon Books, New York","url":"https://www.perlego.com/index/languages-linguistics/1984-newspeak","scope":"Critique of strong Sapir\u2013Whorf linguistic determinism: innate conceptual/syntactic structures limit how completely a state can abolish thoughts solely by shrinking lexicon."},{"id":"burgess1978_1985","category":"Literary-Linguistic Critique","authors":["Anthony Burgess"],"year":1978,"title":"1985","venue":"Little, Brown & Company, Boston (ISBN 0-316-11651-3)","url":"https://en.wikipedia.org/wiki/Newspeak","scope":"Linguistic and literary critique assessing the plausibility of Newspeak and arguing natural language change and slang resist top-down lexical freezing."},{"id":"fowler1979_1991_critical","category":"Later Enhancement (Critical Linguistics)","authors":["Roger Fowler","Bob Hodge","Gunther Kress","Tony Trew"],"year":1991,"title":"Language and Control (1979); Language in the News: Discourse and Ideology in the Press (1991)","venue":"Routledge & Kegan Paul / Routledge","url":"https://www.scribd.com/document/832507254/1991-Language-in-the-News-Fowler-R","scope":"Extends Orwell's insights into systematic Critical Discourse Analysis: nominalization, agentless passives, over-lexicalization, and re-lexicalization as mechanisms of ideological framing."},{"id":"verloren1983_esperanto","category":"Historical Antecedent / Comparative Analysis","authors":["Willem Anthony Verloren van Themaat"],"year":1983,"title":"Comparative Notes on Orwell's Newspeak and Esperanto (correspondence cited in Orwell scholarship)","venue":"Referenced in Darcy Moore (2022), Orwell, Newspeak & Esperanto","url":"https://darcymoore.net/2022/04/18/orwell-newspeak-esperanto/","scope":"Identifies structural parallels between Newspeak's agglutinative antonymic prefixing (e.g., ungood) and Esperanto's mal- (e.g., malbona), characterizing Newspeak as an 'anti-Esperanto'."},{"id":"green1984_jargon","category":"Later Enhancement (Lexicography)","authors":["Jonathon Green"],"year":1984,"title":"Newspeak: A Dictionary of Jargon","venue":"Routledge & Kegan Paul, London & Boston (ISBN 0-7102-0673-9)","url":"https://en.wikipedia.org/wiki/Newspeak","scope":"Catalogs modern bureaucratic, corporate, military, and political jargon as real-world realizations of Orwell's B and C vocabularies."},{"id":"lutz1989_doublespeak","category":"Later Enhancement (Typology)","authors":["William Lutz"],"year":1989,"title":"Doublespeak: From 'Revenue Enhancement' to 'Terminal Living'","venue":"Harper & Row, New York","url":"https://is.muni.cz/th/rnedz/Doublespeak_in_Televised_Political_Debates_Archive.pdf","scope":"Operationalizes Orwellian language into a 4-category taxonomy: Euphemism, Jargon, Gobbledygook/Bureaucratese, and Inflated Language."},{"id":"pullum1989_eskimo","category":"Linguistic Critique","authors":["Geoffrey K. Pullum"],"year":1989,"title":"The Great Eskimo Vocabulary Hoax (and critiques of strong linguistic determinism)","venue":"Natural Language & Linguistic Theory / University of Chicago Press (1991)","url":"https://fiveminread.com/articles/sapir-whorf-hypothesis/","scope":"Argues against naive vocabulary-determinism claims (the assumption that lacking a word automatically prevents conceptualizing the idea)."},{"id":"young1991_totalitarian","category":"Later Enhancement (Historical Linguistics)","authors":["John Wesley Young"],"year":1991,"title":"Totalitarian Language: Orwell's Newspeak and Its Nazi and Communist Antecedents","venue":"University Press of Virginia, Charlottesville (ISBN 0-8139-1324-1)","url":"https://searchworks.stanford.edu/view/2016479","scope":"Major scholarly monograph tracing Nazi/Soviet antecedents (Gestapo, Comintern, politburo, kolkhoz, Komsomol) and documenting how real totalitarian rhetoric generates skeptical 'counterlanguages'."},{"id":"pinker1994_instinct","category":"Linguistic Critique","authors":["Steven Pinker"],"year":1994,"title":"The Language Instinct","venue":"William Morrow, New York","url":"https://kureansiklopedi.com/en/detay/sapir-whorf-hypothesis-4667b","scope":"Cognitive science critique of strong linguistic determinism: distinguishes 'mentalese' (thought) from natural language, supporting universal conceptual capacity."},{"id":"poole2006_unspeak","category":"Later Enhancement (Pragmatics & Framing)","authors":["Steven Poole"],"year":2006,"title":"Unspeak: How Words Become Weapons, How Weapons Become a Message, and How That Message Becomes Reality","venue":"Grove Press / Little, Brown","url":"https://scispace.com/pdf/political-speech-doublespeak-and-critical-thinking-skills-in-h5kmwc1xl3.pdf","scope":"Refines Newspeak for modern democratic and media discourse via 'Unspeak'\u2014loaded single words or short phrases embedding unexamined ideological presuppositions to foreclose debate."},{"id":"translation2024_intrinsic","category":"Later Enhancement (Translation & Morphology)","authors":["Cogent Arts & Humanities Study (2024)"],"year":2024,"title":"Intrinsic managing and the English-Arabic translation of fictional languages (incl. Newspeak)","venue":"Cogent Arts & Humanities (Taylor & Francis), DOI: 10.1080/23311983.2024.2371659","url":"https://www.tandfonline.com/doi/full/10.1080/23311983.2024.2371659","scope":"Demonstrates formal rule-consistency constraints when translating Newspeak morphology (un-, plus-, doubleplus-, compounds) into non-concatenative/analytic languages such as Arabic."},{"id":"praditya2020_neologisms","category":"Later Enhancement (Neologism Taxonomy)","authors":["Praditya (cited in 2024 Cogent study)"],"year":2020,"title":"Translation of Newspeak Neologisms in Nineteen Eighty-Four","venue":"Cited in DOI: 10.1080/23311983.2024.2371659","url":"https://www.tandfonline.com/doi/full/10.1080/23311983.2024.2371659","scope":"Classifies Newspeak lexemes into seven neologism types and documents translation strategies used across languages."},{"id":"dimitrov2019_silence","category":"Later Enhancement (Strategic Silence)","authors":["Roumen Dimitrov"],"year":2019,"title":"Explicit and Implicit Strategies of Silence","venue":"Journal of Advertising and Public Relations, Vol. 2, Issue 1, pp. 19\u201331","url":"https://repositori.upf.edu/server/api/core/bitstreams/5272f823-081d-4e99-9a1d-7e7641720df5/content","scope":"Extends lexical erasure to modern strategic communication: how implicit silence and framing questions/omissions shape discourse even without banning words."}]}</script>
+  <script>
+    const DATA = JSON.parse(document.getElementById('graph-data').textContent);
+    const nodesAll = DATA.nodes;
+    const edgesAll = DATA.edges;
+    const sourcesAll = DATA.sources;
+    const sourcesMap = Object.fromEntries(sourcesAll.map(s => [s.id, s]));
+    const nodesMap = Object.fromEntries(nodesAll.map(n => [n.id, n]));
+
+    const TYPE_ORDER = [
+      'SourceLayer',
+      'IdeologicalPrinciple',
+      'VocabularyClass',
+      'Rule',
+      'Exception',
+      'Affix',
+      'Lexeme',
+      'DeletedConcept',
+      'HistoricalAntecedent',
+      'Enhancement'
+    ];
+
+    // Resolve CSS theme-aware colors dynamically
+    function getThemeColors() {
+      const cs = getComputedStyle(document.documentElement);
+      const get = (v, fb) => (cs.getPropertyValue(v).trim() || fb);
+      return {
+        bg: get('--background', '#0f172a'),
+        card: get('--card', '#1e293b'),
+        fg: get('--foreground', '#f1f5f9'),
+        muted: get('--muted-foreground', '#94a3b8'),
+        border: get('--border', '#334155'),
+        primary: get('--primary', '#38bdf8'),
+        typeColors: {
+          SourceLayer: get('--muted-foreground', '#94a3b8'),
+          IdeologicalPrinciple: get('--error', '#f87171'),
+          VocabularyClass: get('--chart-1', '#38bdf8'),
+          Rule: get('--chart-2', '#818cf8'),
+          Exception: get('--warning', '#fbbf24'),
+          Affix: get('--chart-3', '#34d399'),
+          Lexeme: get('--chart-4', '#f472b6'),
+          DeletedConcept: get('--chart-5', '#fb923c'),
+          HistoricalAntecedent: get('--chart-6', '#a78bfa'),
+          Enhancement: get('--success', '#2dd4bf')
+        }
+      };
+    }
+
+    let THEME = getThemeColors();
+    window.addEventListener('themechange', () => {
+      THEME = getThemeColors();
+      renderLegend();
+      draw();
+    });
+
+    // Populate stats & filters
+    document.getElementById('statsLine').textContent =
+      `${nodesAll.length} nodes • ${edgesAll.length} edges • ${sourcesAll.length} verified citations`;
+
+    const typeFilter = document.getElementById('typeFilter');
+    TYPE_ORDER.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t;
+      opt.textContent = t;
+      typeFilter.appendChild(opt);
+    });
+
+    function renderLegend() {
+      const bar = document.getElementById('legendBar');
+      bar.innerHTML = TYPE_ORDER.map(t =>
+        `<span class="inline-flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${THEME.typeColors[t]}"></span>${t}
+        </span>`
+      ).join('');
+    }
+    renderLegend();
+
+    // State
+    let layoutMode = 'force';
+    let filteredNodes = [...nodesAll];
+    let filteredEdges = [...edgesAll];
+    let selectedId = 'R_NEG_UN';
+    let hoverId = null;
+
+    // Physics node coordinates
+    const pos = {};
+    const vel = {};
+    const radii = {
+      SourceLayer: 14,
+      IdeologicalPrinciple: 13,
+      VocabularyClass: 13,
+      Rule: 11,
+      Exception: 9,
+      Affix: 8,
+      Lexeme: 8,
+      DeletedConcept: 7.5,
+      HistoricalAntecedent: 10,
+      Enhancement: 12
+    };
+
+    function initPositions() {
+      nodesAll.forEach((n, i) => {
+        const angle = (i / nodesAll.length) * Math.PI * 2;
+        const ring = 140 + (TYPE_ORDER.indexOf(n.type) * 32);
+        pos[n.id] = { x: Math.cos(angle) * ring, y: Math.sin(angle) * ring };
+        vel[n.id] = { x: 0, y: 0 };
+      });
+    }
+    initPositions();
+
+    function applyLayeredPositions() {
+      const byType = {};
+      TYPE_ORDER.forEach(t => byType[t] = []);
+      filteredNodes.forEach(n => byType[n.type].push(n));
+      const rowGap = 95;
+      const activeTypes = TYPE_ORDER.filter(t => byType[t].length > 0);
+      activeTypes.forEach((t, rIdx) => {
+        const list = byType[t];
+        const colGap = Math.max(92, Math.min(130, 1200 / Math.max(list.length, 1)));
+        const startX = -((list.length - 1) * colGap) / 2;
+        const y = (rIdx - (activeTypes.length - 1) / 2) * rowGap;
+        list.forEach((n, cIdx) => {
+          pos[n.id].x = startX + cIdx * colGap;
+          pos[n.id].y = y;
+          vel[n.id].x = 0;
+          vel[n.id].y = 0;
+        });
+      });
+      fitView();
+    }
+
+    function runForceSteps(steps = 120) {
+      const activeSet = new Set(filteredNodes.map(n => n.id));
+      for (let s = 0; s < steps; s++) {
+        // Repulsion
+        for (let i = 0; i < filteredNodes.length; i++) {
+          const a = filteredNodes[i];
+          for (let j = i + 1; j < filteredNodes.length; j++) {
+            const b = filteredNodes[j];
+            let dx = pos[b.id].x - pos[a.id].x;
+            let dy = pos[b.id].y - pos[a.id].y;
+            let distSq = dx * dx + dy * dy + 0.1;
+            if (distSq > 90000) continue;
+            const force = 1800 / distSq;
+            const dist = Math.sqrt(distSq);
+            const fx = (dx / dist) * force;
+            const fy = (dy / dist) * force;
+            vel[a.id].x -= fx; vel[a.id].y -= fy;
+            vel[b.id].x += fx; vel[b.id].y += fy;
+          }
+        }
+        // Springs along edges
+        for (const e of filteredEdges) {
+          if (!activeSet.has(e.source) || !activeSet.has(e.target)) continue;
+          const dx = pos[e.target].x - pos[e.source].x;
+          const dy = pos[e.target].y - pos[e.source].y;
+          const dist = Math.sqrt(dx * dx + dy * dy) + 0.1;
+          const targetDist = 85;
+          const force = (dist - targetDist) * 0.035;
+          const fx = (dx / dist) * force;
+          const fy = (dy / dist) * force;
+          vel[e.source].x += fx; vel[e.source].y += fy;
+          vel[e.target].x -= fx; vel[e.target].y -= fy;
+        }
+        // Center gravity & damping
+        for (const n of filteredNodes) {
+          vel[n.id].x = (vel[n.id].x - pos[n.id].x * 0.004) * 0.78;
+          vel[n.id].y = (vel[n.id].y - pos[n.id].y * 0.004) * 0.78;
+          pos[n.id].x += vel[n.id].x;
+          pos[n.id].y += vel[n.id].y;
+        }
+      }
+    }
+
+    // Canvas & Camera
+    const canvas = document.getElementById('graphCanvas');
+    const ctx = canvas.getContext('2d');
+    const cam = { x: 0, y: 0, zoom: 1 };
+
+    function resizeCanvas() {
+      const wrap = document.getElementById('canvasWrap');
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = wrap.clientWidth * dpr;
+      canvas.height = wrap.clientHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function screenToWorld(sx, sy) {
+      const wrap = document.getElementById('canvasWrap');
+      return {
+        x: (sx - wrap.clientWidth / 2) / cam.zoom + cam.x,
+        y: (sy - wrap.clientHeight / 2) / cam.zoom + cam.y
+      };
+    }
+
+    function fitView() {
+      if (!filteredNodes.length) return;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      filteredNodes.forEach(n => {
+        minX = Math.min(minX, pos[n.id].x);
+        maxX = Math.max(maxX, pos[n.id].x);
+        minY = Math.min(minY, pos[n.id].y);
+        maxY = Math.max(maxY, pos[n.id].y);
+      });
+      const wrap = document.getElementById('canvasWrap');
+      const w = wrap.clientWidth || 800;
+      const h = wrap.clientHeight || 500;
+      const spanX = Math.max(maxX - minX + 140, 200);
+      const spanY = Math.max(maxY - minY + 140, 200);
+      cam.x = (minX + maxX) / 2;
+      cam.y = (minY + maxY) / 2;
+      cam.zoom = Math.max(0.25, Math.min(1.6, Math.min(w / spanX, h / spanY)));
+      draw();
+    }
+
+    function draw() {
+      const wrap = document.getElementById('canvasWrap');
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(cam.zoom, cam.zoom);
+      ctx.translate(-cam.x, -cam.y);
+
+      const focusId = hoverId || selectedId;
+      const neighbors = new Set();
+      if (focusId) {
+        neighbors.add(focusId);
+        filteredEdges.forEach(e => {
+          if (e.source === focusId) neighbors.add(e.target);
+          if (e.target === focusId) neighbors.add(e.source);
+        });
+      }
+
+      // Draw edges
+      for (const e of filteredEdges) {
+        const a = pos[e.source];
+        const b = pos[e.target];
+        if (!a || !b) continue;
+        const isHi = focusId && (e.source === focusId || e.target === focusId);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = isHi ? THEME.primary : THEME.border;
+        ctx.globalAlpha = focusId ? (isHi ? 0.92 : 0.16) : 0.55;
+        ctx.lineWidth = isHi ? 1.8 / cam.zoom : 1 / cam.zoom;
+        ctx.stroke();
+
+        // Edge label on highlighted edges
+        if (isHi && cam.zoom >= 0.45) {
+          ctx.save();
+          ctx.globalAlpha = 0.92;
+          ctx.font = '10px system-ui, sans-serif';
+          ctx.fillStyle = THEME.fg;
+          const mx = (a.x + b.x) / 2;
+          const my = (a.y + b.y) / 2;
+          ctx.textAlign = 'center';
+          ctx.fillText(e.relation, mx, my - 3);
+          ctx.restore();
+        }
+      }
+
+      // Draw nodes
+      ctx.globalAlpha = 1;
+      for (const n of filteredNodes) {
+        const p = pos[n.id];
+        const r = radii[n.type] || 8;
+        const inFocus = !focusId || neighbors.has(n.id);
+        const isSel = n.id === selectedId;
+        ctx.globalAlpha = inFocus ? 1 : 0.2;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r + (isSel ? 2.5 : 0), 0, Math.PI * 2);
+        ctx.fillStyle = THEME.typeColors[n.type] || THEME.primary;
+        ctx.fill();
+        if (isSel || n.id === hoverId) {
+          ctx.lineWidth = 2.2 / cam.zoom;
+          ctx.strokeStyle = THEME.fg;
+          ctx.stroke();
+        }
+
+        // Label
+        if (cam.zoom >= 0.52 || isSel || n.id === hoverId || (focusId && neighbors.has(n.id))) {
+          ctx.font = `${isSel ? '600 ' : ''}12px system-ui, sans-serif`;
+          ctx.fillStyle = THEME.fg;
+          ctx.textAlign = 'center';
+          const shortLabel = n.label.length > 26 ? n.label.slice(0, 24) + '…' : n.label;
+          ctx.fillText(shortLabel, p.x, p.y + r + 13);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    // Interaction: pan, zoom, drag, click
+    let isPanning = false;
+    let dragNodeId = null;
+    let lastPt = { x: 0, y: 0 };
+    let movedDist = 0;
+
+    function hitTest(wx, wy) {
+      for (let i = filteredNodes.length - 1; i >= 0; i--) {
+        const n = filteredNodes[i];
+        const p = pos[n.id];
+        const r = (radii[n.type] || 8) + 5;
+        const dx = wx - p.x, dy = wy - p.y;
+        if (dx * dx + dy * dy <= r * r) return n;
+      }
+      return null;
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      canvas.setPointerCapture(e.pointerId);
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+      const wpt = screenToWorld(sx, sy);
+      const hit = hitTest(wpt.x, wpt.y);
+      lastPt = { x: sx, y: sy };
+      movedDist = 0;
+      if (hit) { dragNodeId = hit.id; }
+      else { isPanning = true; }
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+      const dx = sx - lastPt.x, dy = sy - lastPt.y;
+      movedDist += Math.abs(dx) + Math.abs(dy);
+      lastPt = { x: sx, y: sy };
+      if (dragNodeId) {
+        const wpt = screenToWorld(sx, sy);
+        pos[dragNodeId].x = wpt.x;
+        pos[dragNodeId].y = wpt.y;
+        draw();
+      } else if (isPanning) {
+        cam.x -= dx / cam.zoom;
+        cam.y -= dy / cam.zoom;
+        draw();
+      } else {
+        const wpt = screenToWorld(sx, sy);
+        const hit = hitTest(wpt.x, wpt.y);
+        const nextHover = hit ? hit.id : null;
+        if (nextHover !== hoverId) {
+          hoverId = nextHover;
+          canvas.style.cursor = hoverId ? 'pointer' : 'grab';
+          draw();
+        }
+      }
+    });
+
+    canvas.addEventListener('pointerup', e => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+      if (dragNodeId && movedDist < 6) {
+        selectNode(dragNodeId, true);
+      } else if (!dragNodeId && movedDist < 6) {
+        const hit = hitTest(screenToWorld(sx, sy).x, screenToWorld(sx, sy).y);
+        if (hit) selectNode(hit.id, true);
+      }
+      isPanning = false;
+      dragNodeId = null;
+    });
+
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.12 : 0.89;
+      cam.zoom = Math.max(0.2, Math.min(3.5, cam.zoom * factor));
+      draw();
+    }, { passive: false });
+
+    function renderInspectorHtml(n) {
+      const outEdges = edgesAll.filter(e => e.source === n.id);
+      const inEdges = edgesAll.filter(e => e.target === n.id);
+      const badgeColor = THEME.typeColors[n.type] || THEME.primary;
+      const citeCards = (n.citation_ids || []).map(cid => {
+        const s = sourcesMap[cid];
+        if (!s) return `<li><code>${cid}</code></li>`;
+        return `<li class="p-2 rounded bg-[var(--background)] border border-[var(--border)]">
+          <div class="font-medium text-[var(--foreground)]">[${cid}] ${s.authors.join(', ')} (${s.year})</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">${s.title}</div>
+          ${s.url ? `<a href="${s.url}" target="_blank" rel="noopener" class="text-[var(--link)] underline mt-0.5 inline-block">Reference link</a>` : ''}
+        </li>`;
+      }).join('');
+
+      const relBtn = (targetId, label, dir) => {
+        const target = nodesMap[targetId];
+        if (!target) return '';
+        return `<button onclick="selectNode('${targetId}', true)" class="w-full text-left px-2 py-1 rounded bg-[var(--background)] hover:bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2">
+          <span class="truncate"><span class="text-[var(--muted-foreground)]">${dir} ${label}</span> <strong class="font-medium">${target.label}</strong></span>
+          <span class="text-[var(--muted-foreground)] shrink-0">→</span>
+        </button>`;
+      };
+
+      return `
+        <div class="space-y-1.5 pb-2 border-b border-[var(--border)]">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="px-2 py-0.5 rounded-full text-[var(--background)] font-semibold" style="background:${badgeColor}">${n.type}</span>
+            <span class="px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]">${n.layer}</span>
+          </div>
+          <h3 class="text-sm font-semibold text-[var(--foreground)]">${n.label}</h3>
+          <div class="font-mono text-[var(--muted-foreground)]">${n.id}${n.domain ? ' • ' + n.domain : ''}${n.year ? ' • ' + n.year : ''}</div>
+        </div>
+        <p class="leading-relaxed text-[var(--foreground)]">${n.description}</p>
+        ${n.formal_pattern ? `<div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)] mb-0.5 font-medium">Formal Pattern</div><code class="text-[var(--code-foreground)] break-words">${n.formal_pattern}</code></div>` : ''}
+        ${n.oldspeak_equivalent ? `<div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)] mb-0.5 font-medium">Oldspeak Equivalent</div><div>${n.oldspeak_equivalent}</div></div>` : ''}
+        ${n.examples && n.examples.length ? `<div><div class="text-[var(--muted-foreground)] mb-1 font-medium">Examples</div><div class="flex flex-wrap gap-1">${n.examples.map(ex => `<span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">${ex}</span>`).join('')}</div></div>` : ''}
+        ${outEdges.length ? `<div class="space-y-1"><div class="text-[var(--muted-foreground)] font-medium">Outgoing Relations (${outEdges.length})</div>${outEdges.map(e => relBtn(e.target, e.relation, '•')).join('')}</div>` : ''}
+        ${inEdges.length ? `<div class="space-y-1"><div class="text-[var(--muted-foreground)] font-medium">Incoming Relations (${inEdges.length})</div>${inEdges.map(e => relBtn(e.source, e.relation, '←')).join('')}</div>` : ''}
+        <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+          <div class="text-[var(--muted-foreground)] font-medium">Citations (${(n.citation_ids || []).length})</div>
+          <ul class="space-y-1.5">${citeCards}</ul>
+        </div>
+      `;
+    }
+
+    function selectNode(id, openSheet = false) {
+      const n = nodesMap[id];
+      if (!n) return;
+      selectedId = id;
+      const html = renderInspectorHtml(n);
+      document.getElementById('inspectorContent').innerHTML = html;
+      document.getElementById('mobileInspectorContent').innerHTML = html;
+      if (openSheet && window.innerWidth < 640) {
+        document.getElementById('mobileSheet').classList.remove('hidden');
+      }
+      draw();
+    }
+    window.selectNode = selectNode;
+
+    document.getElementById('closeMobileSheet').addEventListener('click', () => {
+      document.getElementById('mobileSheet').classList.add('hidden');
+    });
+
+    // Filtering
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const layer = document.getElementById('layerFilter').value;
+      const type = document.getElementById('typeFilter').value;
+      filteredNodes = nodesAll.filter(n => {
+        if (layer !== 'ALL' && n.layer !== layer) return false;
+        if (type !== 'ALL' && n.type !== type) return false;
+        if (q) {
+          const hay = (n.id + ' ' + n.label + ' ' + n.description + ' ' + (n.examples || []).join(' ') + ' ' + (n.oldspeak_equivalent || '')).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      const ids = new Set(filteredNodes.map(n => n.id));
+      filteredEdges = edgesAll.filter(e => ids.has(e.source) && ids.has(e.target));
+      if (layoutMode === 'layered') applyLayeredPositions();
+      else { runForceSteps(50); fitView(); }
+    }
+
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+    document.getElementById('layerFilter').addEventListener('change', applyFilters);
+    document.getElementById('typeFilter').addEventListener('change', applyFilters);
+    document.getElementById('btnFit').addEventListener('click', fitView);
+    document.getElementById('btnLayout').addEventListener('click', () => {
+      layoutMode = layoutMode === 'force' ? 'layered' : 'force';
+      document.getElementById('btnLayout').textContent = layoutMode === 'force' ? 'Layered' : 'Force';
+      if (layoutMode === 'layered') applyLayeredPositions();
+      else { initPositions(); runForceSteps(150); fitView(); }
+    });
+
+    // Tabs
+    const tabs = {
+      graph: [document.getElementById('tabGraph'), document.getElementById('graphView')],
+      rules: [document.getElementById('tabRules'), document.getElementById('rulesView')],
+      citations: [document.getElementById('tabCitations'), document.getElementById('citationsView')]
+    };
+    function switchTab(name) {
+      Object.entries(tabs).forEach(([k, [btn, sec]]) => {
+        const active = k === name;
+        sec.classList.toggle('hidden', !active);
+        btn.className = active
+          ? 'px-2.5 py-1 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition'
+          : 'px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition';
+      });
+      if (name === 'graph') resizeCanvas();
+    }
+    tabs.graph[0].addEventListener('click', () => switchTab('graph'));
+    tabs.rules[0].addEventListener('click', () => switchTab('rules'));
+    tabs.citations[0].addEventListener('click', () => switchTab('citations'));
+
+    // Render Rules Index Table
+    function renderRulesTable(q = '') {
+      const tbody = document.getElementById('rulesTableBody');
+      const ql = q.toLowerCase();
+      const rows = nodesAll.filter(n => ['Rule', 'Exception', 'Enhancement', 'IdeologicalPrinciple'].includes(n.type))
+        .filter(n => !ql || (n.id + n.label + n.type + n.layer + (n.formal_pattern || '')).toLowerCase().includes(ql));
+      tbody.innerHTML = rows.map(n => `
+        <tr class="hover:bg-[var(--background)] cursor-pointer" onclick="switchTab('graph'); selectNode('${n.id}', true);">
+          <td class="py-2 px-3 font-mono text-[var(--muted-foreground)] whitespace-nowrap">${n.id}</td>
+          <td class="py-2 px-3 font-medium text-[var(--foreground)]">${n.label}</td>
+          <td class="py-2 px-3 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">${n.type}</span></td>
+          <td class="py-2 px-3 font-mono text-[var(--code-foreground)]">${n.formal_pattern || '—'}</td>
+          <td class="py-2 px-3 text-[var(--muted-foreground)] whitespace-nowrap">${n.layer}</td>
+          <td class="py-2 px-3 text-[var(--muted-foreground)]">${n.citation_ids.map(c => `<code>${c}</code>`).join(', ')}</td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('rulesSearch').addEventListener('input', e => renderRulesTable(e.target.value));
+    renderRulesTable();
+
+    // Render Citations Tab
+    document.getElementById('citationsList').innerHTML = sourcesAll.map(s => `
+      <article class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 text-xs space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <code class="font-semibold text-[var(--primary)]">${s.id}</code>
+          <span class="px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">${s.category}</span>
+        </div>
+        <h3 class="font-semibold text-[var(--foreground)]">${s.title}</h3>
+        <div class="text-[var(--muted-foreground)]">${s.authors.join(', ')} (${s.year}) — ${s.venue}</div>
+        <p class="text-[var(--foreground)] leading-relaxed pt-1">${s.scope}</p>
+        ${s.url ? `<a href="${s.url}" target="_blank" rel="noopener" class="text-[var(--link)] underline inline-block pt-1">${s.url}</a>` : ''}
+      </article>
+    `).join('');
+
+    // Initial layout & draw
+    runForceSteps(180);
+    resizeCanvas();
+    fitView();
+    selectNode('R_NEG_UN', false);
+  </script>
+</body>
+</html>

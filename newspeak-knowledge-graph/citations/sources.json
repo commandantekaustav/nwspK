@@ -1,0 +1,190 @@
+{
+  "metadata": {
+    "title": "Newspeak Lexical Knowledge Graph Citation Registry",
+    "version": "1.0.0",
+    "updated": "2026-12-27",
+    "notes": "Every node and edge in graph/newspeak_graph.json references one or more citation IDs defined here."
+  },
+  "sources": [
+    {
+      "id": "orwell1949_appendix",
+      "category": "Primary Source",
+      "authors": ["George Orwell"],
+      "year": 1949,
+      "title": "Appendix: The Principles of Newspeak (in Nineteen Eighty-Four)",
+      "venue": "Secker & Warburg (1st ed., London); Penguin Books (1990 ed., ISBN 0-14-012671-6)",
+      "url": "https://orwell.ru/library/novels/1984/english/en_app",
+      "scope": "Canonical specification of Newspeak A, B, and C vocabularies, POS interchangeability, affixation, inflectional regularity, exceptions, euphony, syllabic abbreviation, ideological translation, and 2050 adoption target."
+    },
+    {
+      "id": "orwell1949_novel",
+      "category": "Primary Source",
+      "authors": ["George Orwell"],
+      "year": 1949,
+      "title": "Nineteen Eighty-Four (Main Narrative: esp. Part I, Ch. 4–5; Part II, Ch. 9)",
+      "venue": "Secker & Warburg, London",
+      "url": "https://orwell.ru/library/novels/1984/",
+      "scope": "In-world attestations including Syme's discussion of the 11th Edition, telescreen/Times telegraphic orders (e.g., 'upsub antefiling', 'fullwise', 'bb dayorder'), doublethink, blackwhite, crimestop, ownlife, facecrime, unperson, artsem, vaporize, and ministry names."
+    },
+    {
+      "id": "orwell1946_politics",
+      "category": "Orwell Essay / Precursor",
+      "authors": ["George Orwell"],
+      "year": 1946,
+      "title": "Politics and the English Language",
+      "venue": "Horizon, Vol. 13, Issue 76 (April 1946)",
+      "url": "https://en.wikipedia.org/wiki/Newspeak",
+      "scope": "Precursor essay arguing that political orthodoxy degrades language ('dying metaphors', 'pretentious diction', 'meaningless words') and that corrupt language in turn corrupts thought."
+    },
+    {
+      "id": "ogden1930_basic",
+      "category": "Historical Antecedent",
+      "authors": ["C. K. Ogden"],
+      "year": 1930,
+      "title": "Basic English: A General Introduction with Rules and Grammar",
+      "venue": "Kegan Paul, Trench, Trubner & Co., London",
+      "url": "https://darcymoore.net/2022/04/18/orwell-newspeak-esperanto/",
+      "scope": "850-word controlled English vocabulary that influenced Orwell's BBC-era experimentation with stripped-down English and served as a structural foil for Newspeak's lexicon reduction."
+    },
+    {
+      "id": "klemperer1947_lti",
+      "category": "Scholarly Philology",
+      "authors": ["Victor Klemperer"],
+      "year": 1947,
+      "title": "LTI – Lingua Tertii Imperii: Notizbuch eines Philologen (English trans. Martin Brady, 2000)",
+      "venue": "Aufbau-Verlag (1947); Athlone Press (2000, ISBN 0-485-11526-3)",
+      "url": "https://en.wikipedia.org/wiki/Newspeak",
+      "scope": "Empirical philological documentation of Nazi German language manipulation—euphemisms, mechanical repetition, acronyms/abbreviations, and semantic narrowing."
+    },
+    {
+      "id": "chomsky1979_language",
+      "category": "Linguistic Critique",
+      "authors": ["Noam Chomsky"],
+      "year": 1979,
+      "title": "Language and Responsibility (and universalist critiques of strong linguistic determinism)",
+      "venue": "Pantheon Books, New York",
+      "url": "https://www.perlego.com/index/languages-linguistics/1984-newspeak",
+      "scope": "Critique of strong Sapir–Whorf linguistic determinism: innate conceptual/syntactic structures limit how completely a state can abolish thoughts solely by shrinking lexicon."
+    },
+    {
+      "id": "burgess1978_1985",
+      "category": "Literary-Linguistic Critique",
+      "authors": ["Anthony Burgess"],
+      "year": 1978,
+      "title": "1985",
+      "venue": "Little, Brown & Company, Boston (ISBN 0-316-11651-3)",
+      "url": "https://en.wikipedia.org/wiki/Newspeak",
+      "scope": "Linguistic and literary critique assessing the plausibility of Newspeak and arguing natural language change and slang resist top-down lexical freezing."
+    },
+    {
+      "id": "fowler1979_1991_critical",
+      "category": "Later Enhancement (Critical Linguistics)",
+      "authors": ["Roger Fowler", "Bob Hodge", "Gunther Kress", "Tony Trew"],
+      "year": 1991,
+      "title": "Language and Control (1979); Language in the News: Discourse and Ideology in the Press (1991)",
+      "venue": "Routledge & Kegan Paul / Routledge",
+      "url": "https://www.scribd.com/document/832507254/1991-Language-in-the-News-Fowler-R",
+      "scope": "Extends Orwell's insights into systematic Critical Discourse Analysis: nominalization, agentless passives, over-lexicalization, and re-lexicalization as mechanisms of ideological framing."
+    },
+    {
+      "id": "verloren1983_esperanto",
+      "category": "Historical Antecedent / Comparative Analysis",
+      "authors": ["Willem Anthony Verloren van Themaat"],
+      "year": 1983,
+      "title": "Comparative Notes on Orwell's Newspeak and Esperanto (correspondence cited in Orwell scholarship)",
+      "venue": "Referenced in Darcy Moore (2022), Orwell, Newspeak & Esperanto",
+      "url": "https://darcymoore.net/2022/04/18/orwell-newspeak-esperanto/",
+      "scope": "Identifies structural parallels between Newspeak's agglutinative antonymic prefixing (e.g., ungood) and Esperanto's mal- (e.g., malbona), characterizing Newspeak as an 'anti-Esperanto'."
+    },
+    {
+      "id": "green1984_jargon",
+      "category": "Later Enhancement (Lexicography)",
+      "authors": ["Jonathon Green"],
+      "year": 1984,
+      "title": "Newspeak: A Dictionary of Jargon",
+      "venue": "Routledge & Kegan Paul, London & Boston (ISBN 0-7102-0673-9)",
+      "url": "https://en.wikipedia.org/wiki/Newspeak",
+      "scope": "Catalogs modern bureaucratic, corporate, military, and political jargon as real-world realizations of Orwell's B and C vocabularies."
+    },
+    {
+      "id": "lutz1989_doublespeak",
+      "category": "Later Enhancement (Typology)",
+      "authors": ["William Lutz"],
+      "year": 1989,
+      "title": "Doublespeak: From 'Revenue Enhancement' to 'Terminal Living'",
+      "venue": "Harper & Row, New York",
+      "url": "https://is.muni.cz/th/rnedz/Doublespeak_in_Televised_Political_Debates_Archive.pdf",
+      "scope": "Operationalizes Orwellian language into a 4-category taxonomy: Euphemism, Jargon, Gobbledygook/Bureaucratese, and Inflated Language."
+    },
+    {
+      "id": "pullum1989_eskimo",
+      "category": "Linguistic Critique",
+      "authors": ["Geoffrey K. Pullum"],
+      "year": 1989,
+      "title": "The Great Eskimo Vocabulary Hoax (and critiques of strong linguistic determinism)",
+      "venue": "Natural Language & Linguistic Theory / University of Chicago Press (1991)",
+      "url": "https://fiveminread.com/articles/sapir-whorf-hypothesis/",
+      "scope": "Argues against naive vocabulary-determinism claims (the assumption that lacking a word automatically prevents conceptualizing the idea)."
+    },
+    {
+      "id": "young1991_totalitarian",
+      "category": "Later Enhancement (Historical Linguistics)",
+      "authors": ["John Wesley Young"],
+      "year": 1991,
+      "title": "Totalitarian Language: Orwell's Newspeak and Its Nazi and Communist Antecedents",
+      "venue": "University Press of Virginia, Charlottesville (ISBN 0-8139-1324-1)",
+      "url": "https://searchworks.stanford.edu/view/2016479",
+      "scope": "Major scholarly monograph tracing Nazi/Soviet antecedents (Gestapo, Comintern, politburo, kolkhoz, Komsomol) and documenting how real totalitarian rhetoric generates skeptical 'counterlanguages'."
+    },
+    {
+      "id": "pinker1994_instinct",
+      "category": "Linguistic Critique",
+      "authors": ["Steven Pinker"],
+      "year": 1994,
+      "title": "The Language Instinct",
+      "venue": "William Morrow, New York",
+      "url": "https://kureansiklopedi.com/en/detay/sapir-whorf-hypothesis-4667b",
+      "scope": "Cognitive science critique of strong linguistic determinism: distinguishes 'mentalese' (thought) from natural language, supporting universal conceptual capacity."
+    },
+    {
+      "id": "poole2006_unspeak",
+      "category": "Later Enhancement (Pragmatics & Framing)",
+      "authors": ["Steven Poole"],
+      "year": 2006,
+      "title": "Unspeak: How Words Become Weapons, How Weapons Become a Message, and How That Message Becomes Reality",
+      "venue": "Grove Press / Little, Brown",
+      "url": "https://scispace.com/pdf/political-speech-doublespeak-and-critical-thinking-skills-in-h5kmwc1xl3.pdf",
+      "scope": "Refines Newspeak for modern democratic and media discourse via 'Unspeak'—loaded single words or short phrases embedding unexamined ideological presuppositions to foreclose debate."
+    },
+    {
+      "id": "translation2024_intrinsic",
+      "category": "Later Enhancement (Translation & Morphology)",
+      "authors": ["Cogent Arts & Humanities Study (2024)"],
+      "year": 2024,
+      "title": "Intrinsic managing and the English-Arabic translation of fictional languages (incl. Newspeak)",
+      "venue": "Cogent Arts & Humanities (Taylor & Francis), DOI: 10.1080/23311983.2024.2371659",
+      "url": "https://www.tandfonline.com/doi/full/10.1080/23311983.2024.2371659",
+      "scope": "Demonstrates formal rule-consistency constraints when translating Newspeak morphology (un-, plus-, doubleplus-, compounds) into non-concatenative/analytic languages such as Arabic."
+    },
+    {
+      "id": "praditya2020_neologisms",
+      "category": "Later Enhancement (Neologism Taxonomy)",
+      "authors": ["Praditya (cited in 2024 Cogent study)"],
+      "year": 2020,
+      "title": "Translation of Newspeak Neologisms in Nineteen Eighty-Four",
+      "venue": "Cited in DOI: 10.1080/23311983.2024.2371659",
+      "url": "https://www.tandfonline.com/doi/full/10.1080/23311983.2024.2371659",
+      "scope": "Classifies Newspeak lexemes into seven neologism types and documents translation strategies used across languages."
+    },
+    {
+      "id": "dimitrov2019_silence",
+      "category": "Later Enhancement (Strategic Silence)",
+      "authors": ["Roumen Dimitrov"],
+      "year": 2019,
+      "title": "Explicit and Implicit Strategies of Silence",
+      "venue": "Journal of Advertising and Public Relations, Vol. 2, Issue 1, pp. 19–31",
+      "url": "https://repositori.upf.edu/server/api/core/bitstreams/5272f823-081d-4e99-9a1d-7e7641720df5/content",
+      "scope": "Extends lexical erasure to modern strategic communication: how implicit silence and framing questions/omissions shape discourse even without banning words."
+    }
+  ]
+}

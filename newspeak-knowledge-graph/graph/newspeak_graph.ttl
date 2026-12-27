@@ -1,0 +1,971 @@
+@prefix ns: <https://example.org/newspeak#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# Newspeak Lexical Knowledge Graph (RDF/Turtle Export)
+# Generated from newspeak_graph.json
+
+ns:cite_orwell1949_appendix a dcterms:BibliographicResource ;
+    dcterms:title "Appendix: The Principles of Newspeak (in Nineteen Eighty-Four)" ;
+    dcterms:issued "1949" ;
+    dcterms:creator "George Orwell" .
+
+ns:cite_orwell1949_novel a dcterms:BibliographicResource ;
+    dcterms:title "Nineteen Eighty-Four (Main Narrative: esp. Part I, Ch. 4–5; Part II, Ch. 9)" ;
+    dcterms:issued "1949" ;
+    dcterms:creator "George Orwell" .
+
+ns:cite_orwell1946_politics a dcterms:BibliographicResource ;
+    dcterms:title "Politics and the English Language" ;
+    dcterms:issued "1946" ;
+    dcterms:creator "George Orwell" .
+
+ns:cite_ogden1930_basic a dcterms:BibliographicResource ;
+    dcterms:title "Basic English: A General Introduction with Rules and Grammar" ;
+    dcterms:issued "1930" ;
+    dcterms:creator "C. K. Ogden" .
+
+ns:cite_klemperer1947_lti a dcterms:BibliographicResource ;
+    dcterms:title "LTI – Lingua Tertii Imperii: Notizbuch eines Philologen (English trans. Martin Brady, 2000)" ;
+    dcterms:issued "1947" ;
+    dcterms:creator "Victor Klemperer" .
+
+ns:cite_chomsky1979_language a dcterms:BibliographicResource ;
+    dcterms:title "Language and Responsibility (and universalist critiques of strong linguistic determinism)" ;
+    dcterms:issued "1979" ;
+    dcterms:creator "Noam Chomsky" .
+
+ns:cite_burgess1978_1985 a dcterms:BibliographicResource ;
+    dcterms:title "1985" ;
+    dcterms:issued "1978" ;
+    dcterms:creator "Anthony Burgess" .
+
+ns:cite_fowler1979_1991_critical a dcterms:BibliographicResource ;
+    dcterms:title "Language and Control (1979); Language in the News: Discourse and Ideology in the Press (1991)" ;
+    dcterms:issued "1991" ;
+    dcterms:creator "Roger Fowler, Bob Hodge, Gunther Kress, Tony Trew" .
+
+ns:cite_verloren1983_esperanto a dcterms:BibliographicResource ;
+    dcterms:title "Comparative Notes on Orwell's Newspeak and Esperanto (correspondence cited in Orwell scholarship)" ;
+    dcterms:issued "1983" ;
+    dcterms:creator "Willem Anthony Verloren van Themaat" .
+
+ns:cite_green1984_jargon a dcterms:BibliographicResource ;
+    dcterms:title "Newspeak: A Dictionary of Jargon" ;
+    dcterms:issued "1984" ;
+    dcterms:creator "Jonathon Green" .
+
+ns:cite_lutz1989_doublespeak a dcterms:BibliographicResource ;
+    dcterms:title "Doublespeak: From 'Revenue Enhancement' to 'Terminal Living'" ;
+    dcterms:issued "1989" ;
+    dcterms:creator "William Lutz" .
+
+ns:cite_pullum1989_eskimo a dcterms:BibliographicResource ;
+    dcterms:title "The Great Eskimo Vocabulary Hoax (and critiques of strong linguistic determinism)" ;
+    dcterms:issued "1989" ;
+    dcterms:creator "Geoffrey K. Pullum" .
+
+ns:cite_young1991_totalitarian a dcterms:BibliographicResource ;
+    dcterms:title "Totalitarian Language: Orwell's Newspeak and Its Nazi and Communist Antecedents" ;
+    dcterms:issued "1991" ;
+    dcterms:creator "John Wesley Young" .
+
+ns:cite_pinker1994_instinct a dcterms:BibliographicResource ;
+    dcterms:title "The Language Instinct" ;
+    dcterms:issued "1994" ;
+    dcterms:creator "Steven Pinker" .
+
+ns:cite_poole2006_unspeak a dcterms:BibliographicResource ;
+    dcterms:title "Unspeak: How Words Become Weapons, How Weapons Become a Message, and How That Message Becomes Reality" ;
+    dcterms:issued "2006" ;
+    dcterms:creator "Steven Poole" .
+
+ns:cite_translation2024_intrinsic a dcterms:BibliographicResource ;
+    dcterms:title "Intrinsic managing and the English-Arabic translation of fictional languages (incl. Newspeak)" ;
+    dcterms:issued "2024" ;
+    dcterms:creator "Cogent Arts & Humanities Study (2024)" .
+
+ns:cite_praditya2020_neologisms a dcterms:BibliographicResource ;
+    dcterms:title "Translation of Newspeak Neologisms in Nineteen Eighty-Four" ;
+    dcterms:issued "2020" ;
+    dcterms:creator "Praditya (cited in 2024 Cogent study)" .
+
+ns:cite_dimitrov2019_silence a dcterms:BibliographicResource ;
+    dcterms:title "Explicit and Implicit Strategies of Silence" ;
+    dcterms:issued "2019" ;
+    dcterms:creator "Roumen Dimitrov" .
+
+ns:SRC_APPENDIX a ns:SourceLayer ;
+    rdfs:label "Orwell 1984 Appendix (1949)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Appendix: 'The Principles of Newspeak' — describes the perfected Eleventh Edition intended to replace Oldspeak by 2050." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:SRC_NOVEL a ns:SourceLayer ;
+    rdfs:label "Orwell 1984 Novel Text (1949)" ;
+    ns:layer "Orwell Novel (1949)" ;
+    rdfs:comment "In-world Newspeak attestations from the narrative (esp. Part I, Ch. 4-5; Part II, Ch. 9), including the Ninth/Tenth Edition transitional forms and Times telegraphic directives." ;
+    dcterms:source ns:cite_orwell1949_novel .
+
+ns:SRC_PRECURSORS a ns:SourceLayer ;
+    rdfs:label "Orwell Essays & Antecedents" ;
+    ns:layer "Orwell Antecedents & Essays" ;
+    rdfs:comment "Precursor essays (Politics and the English Language, 1946), constructed-language foils (Basic English, Esperanto), and 20th-century totalitarian abbreviations." ;
+    dcterms:source ns:cite_orwell1946_politics, ns:cite_ogden1930_basic, ns:cite_verloren1983_esperanto .
+
+ns:SRC_ENHANCEMENTS a ns:SourceLayer ;
+    rdfs:label "Post-1949 Scholarship & Extensions" ;
+    ns:layer "Later Enhancements & Scholarship" ;
+    rdfs:comment "Peer-reviewed linguistic analyses, typologies, critiques of determinism, translation constraint models, and modern political/media extensions of Newspeak." ;
+    dcterms:source ns:cite_klemperer1947_lti, ns:cite_young1991_totalitarian, ns:cite_lutz1989_doublespeak, ns:cite_poole2006_unspeak, ns:cite_fowler1979_1991_critical, ns:cite_translation2024_intrinsic .
+
+ns:PR_UNTHINKABILITY a ns:IdeologicalPrinciple ;
+    rdfs:label "Unthinkability of Heresy" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Primary goal of Newspeak: render any thought diverging from Ingsoc literally unthinkable, insofar as thought depends on words." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:PR_REDUCTION a ns:IdeologicalPrinciple ;
+    rdfs:label "Continuous Vocabulary Reduction" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Newspeak is the only language whose vocabulary shrinks every year. Each deletion narrows the area of choice and the temptation to think." ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:PR_UNCONSCIOUSNESS a ns:IdeologicalPrinciple ;
+    rdfs:label "Orthodoxy as Unconsciousness" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Make speech issue automatically from the larynx without engaging higher brain centers—rapid, staccato, reflex utterance of orthodox opinion." ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:PR_PURGE_SECONDARY a ns:IdeologicalPrinciple ;
+    rdfs:label "Purging of Secondary Meanings" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Retained words are stripped of ambiguity, metaphor, and unorthodox secondary senses so every word carries a single rigid concept." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:PR_IDEOLOGICAL_TRANS a ns:IdeologicalPrinciple ;
+    rdfs:label "Ideological Translation" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Pre-1960 literature (e.g., Shakespeare, Milton, Jefferson) cannot be faithfully translated into Newspeak; it must be rewritten to praise Ingsoc before originals are destroyed." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:PR_MEMORY_CONTROL a ns:IdeologicalPrinciple ;
+    rdfs:label "Severing Link with the Past" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Once Oldspeak is forgotten (target c. 2050), surviving historical fragments become unintelligible and untranslatable, securing Party control over truth." ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:VC_A a ns:VocabularyClass ;
+    rdfs:label "A Vocabulary (Everyday Concrete)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Minimal everyday words for concrete objects and physical actions (eating, drinking, working, gardening). Stripped of shades of meaning; unsuitable for philosophy, literature, or politics." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:VC_B a ns:VocabularyClass ;
+    rdfs:label "B Vocabulary (Political Compounds)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Deliberately constructed political compound words designed to impose a desirable mental attitude. No B word is ideologically neutral; includes euphemisms, cynical frankness, ambivalent terms, and telescoped contractions." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:VC_C a ns:VocabularyClass ;
+    rdfs:label "C Vocabulary (Scientific & Technical)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Supplementary scientific and technical terms built from familiar roots, rigidly defined and compartmentalized into specialist lists. Deliberately omits any general term for 'Science' as a method of thought." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:VC_OLDSPEAK a ns:VocabularyClass ;
+    rdfs:label "Oldspeak (Standard English)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Pre-Newspeak Standard English, still spoken in 1984 as the primary everyday medium but scheduled for total replacement by c. 2050." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:VC_COUNTERLANG a ns:VocabularyClass ;
+    rdfs:label "Counterlanguage / Unofficial Register" ;
+    ns:layer "Later Enhancements & Scholarship" ;
+    rdfs:comment "Post-1949 scholarly addition (Young, 1991): real totalitarian regimes fail to achieve total lexical closure because citizens create ironic, skeptical counterlanguages when official speech clashes with reality." ;
+    dcterms:source ns:cite_young1991_totalitarian, ns:cite_burgess1978_1985 .
+
+ns:R_POS_INTERCHANGE a ns:Rule ;
+    rdfs:label "Total Part-of-Speech Interchangeability" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Any word in the language (even abstract function words like 'if' or 'when') can serve as noun, verb, adjective, or adverb. Eliminates distinct root pairs of noun/verb origin." ;
+    ns:formalPattern "∀w ∈ Lexicon: Cat(w) ⊇ {N, V, Adj, Adv}" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:R_NV_UNIFICATION a ns:Rule ;
+    rdfs:label "Noun-Verb Root Unification" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "When a noun and verb share a root (or kindred meaning), only one form is kept with zero variation. No etymological principle governs which one survives." ;
+    ns:formalPattern "{N_root, V_root} → single NV_stem" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:R_ADJ_FUL a ns:Rule ;
+    rdfs:label "Uniform Adjective Formation (-ful)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Productive adjectives are formed by suffixing -ful to a noun-verb stem. Only a tiny set of primitive adjectives (good, strong, big, black, soft) are retained." ;
+    ns:formalPattern "Adj(w) = w + '-ful'" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:R_ADV_WISE a ns:Rule ;
+    rdfs:label "Uniform Adverb Formation (-wise)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Invariable adverb termination: all adverbs end in -wise. Existing Oldspeak adverbs (e.g., 'well', 'quickly') are purged." ;
+    ns:formalPattern "Adv(w) = w + '-wise'" ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:R_NEG_UN a ns:Rule ;
+    rdfs:label "Universal Negation Prefix (un-)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Any word in principle may be negated by prefixing un-, eliminating the need for non-political antonym pairs (only one pole is kept)." ;
+    ns:formalPattern "NEG(w) = 'un-' + w" ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:R_INTENS_PLUS a ns:Rule ;
+    rdfs:label "Intensification Prefixes (plus- / doubleplus-)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Replaces 'very', 'more', 'extremely', and rich evaluative adjectives with strictly compositional scalar prefixes plus- and doubleplus-." ;
+    ns:formalPattern "INTENS₁(w) = 'plus-' + w; INTENS₂(w) = 'doubleplus-' + w" ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:R_PREP_PREFIX a ns:Rule ;
+    rdfs:label "Prepositional Prefix Modification" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Almost any word can be modified by directional or temporal prepositional prefixes (ante-, post-, up-, down-, etc.) to avoid multi-word phrases." ;
+    ns:formalPattern "MOD(w) = p + w, p ∈ {ante-, post-, up-, down-, ...}" ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:R_REG_VERB a ns:Rule ;
+    rdfs:label "Regularized Verb Inflection (-ed)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Preterite and past participle are identical and invariably formed with -ed across all non-auxiliary verbs. All strong/irregular forms are abolished." ;
+    ns:formalPattern "PAST(v) = PP(v) = v + '-ed'" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:R_REG_PLURAL a ns:Rule ;
+    rdfs:label "Regularized Noun Plurals (-s / -es)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "All noun plurals are formed strictly by adding -s or -es. Irregular umlaut, -en, and voicing plurals are abolished." ;
+    ns:formalPattern "PL(n) = n + ('-s' | '-es')" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:R_REG_COMP a ns:Rule ;
+    rdfs:label "Regularized Comparatives & Superlatives (-er / -est)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "All adjective comparisons take -er / -est. Suppletive forms (better/best) and analytic constructions (more/most) are eliminated." ;
+    ns:formalPattern "COMP(a) = a + '-er'; SUP(a) = a + '-est'" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:R_ANTONYM_ELIM a ns:Rule ;
+    rdfs:label "Pairwise Antonym Elimination" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "For any natural pair of opposites, one lexeme is arbitrarily selected for deletion and reconstructed via un- applied to the survivor." ;
+    ns:formalPattern "{X, Y_ant} → {X, un-X} (delete Y_ant)" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:R_B_COMPOUND a ns:Rule ;
+    rdfs:label "B-Vocabulary Mandatory Compounding" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Every B-vocabulary word is a compound welded from two or more words or truncated morphemes into a single noun-verb that then inflects normally." ;
+    ns:formalPattern "B_word = clip(w₁) ⊕ clip(w₂) [+ ...] → NV_stem" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:R_NON_ETYM a ns:Rule ;
+    rdfs:label "Non-Etymological Ordering & Clipping" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Component order and truncation in B words follow no etymological plan; constituents are ordered and mutilated solely for pronounceability and recognizability." ;
+    ns:formalPattern "order(w₁, w₂) governed by phonology, not head-final/initial syntax" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:R_SYLLABIC_ABBR a ns:Rule ;
+    rdfs:label "Syllabic Abbreviation / Telescoping" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Every organization, doctrine, country, institution, or department is reduced to the fewest syllables that preserve derivation, stripping away rich historical/ideological associations." ;
+    ns:formalPattern "MultiWordName → 2–3 syllable blend" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:R_EUPHONY a ns:Rule ;
+    rdfs:label "Euphony & Rapid Pronounceability" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "A word difficult to utter or liable to be misheard is ipso facto a bad word. Euphony outranks grammatical regularity whenever needed (except exactitude of meaning)." ;
+    ns:formalPattern "Euphony > Regularity (preserve MeaningExactness)" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:R_STACCATO a ns:Rule ;
+    rdfs:label "Staccato Trochaic/Spondaic Rhythm" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "B words favor 2–3 syllables with heavy equal stress on first and last syllables, producing a gabbling, staccato, monotonous delivery that bypasses reflection." ;
+    ns:formalPattern "σ́ (σ) σ́  (2–3 syllables, dual primary stress)" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:R_BLANKET_WORD a ns:Rule ;
+    rdfs:label "Blanket Ideological Subsumption" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "A small number of broad B words absorb and cancel whole constellations of nuanced concepts (e.g., liberty/equality → crimethink; objectivity/rationalism → oldthink; all non-procreative sex → sexcrime)." ;
+    ns:formalPattern "⋃{c₁, c₂, ..., cₙ} → single blanket lexeme" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:R_AMBIVALENCE a ns:Rule ;
+    rdfs:label "Ideological Ambivalence (In-Group / Out-Group)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Certain B words flip evaluative polarity based on target: 'good' when applied to the Party, 'bad' when applied to enemies." ;
+    ns:formalPattern "Eval(w, Party) = + ; Eval(w, Enemy) = -" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:R_EUPHEMISM_INV a ns:Rule ;
+    rdfs:label "Euphemistic Polarity Inversion" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Official B names invert reality to mask coercion, war, torture, and scarcity behind reassuring positive roots." ;
+    ns:formalPattern "Name(institution) = Label(opposite_function)" ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:R_TELEGRAPHIC a ns:Rule ;
+    rdfs:label "Telegraphic / Cablese Working Compression" ;
+    ns:layer "Orwell Novel (1949)" ;
+    rdfs:comment "In bureaucratic directives (e.g., Times rewrite slips), articles, prepositions, and copulas are dropped to produce dense, unambiguous operational commands." ;
+    dcterms:source ns:cite_orwell1949_novel .
+
+ns:R_C_COMPARTMENT a ns:Rule ;
+    rdfs:label "C-Vocabulary Compartmentalization" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Scientific/technical terms are isolated into narrow specialist lists; no cross-disciplinary concept of 'Science' as a method exists." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:R_SEMANTIC_BLEACH a ns:Rule ;
+    rdfs:label "Semantic Purging & Narrowing" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Politically dangerous senses are excised from surviving Oldspeak words, leaving only concrete physical or quantitative meanings." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:EXC_CLOSED_CLASS a ns:Exception ;
+    rdfs:label "Closed-Class Irregular Retention" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Pronouns, relatives, demonstrative adjectives, and auxiliary verbs (including 'to be') retain their ancient irregular inflections." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:EXC_WHOM_SHALL a ns:Exception ;
+    rdfs:label "Deletion of whom, shall, and should" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Even within retained closed classes, 'whom' is replaced by 'who', and 'shall/should' are replaced by 'will/would'." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:EXC_EUPHONY_OV a ns:Exception ;
+    rdfs:label "Euphony Override of Regularity" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Extra letters or archaic stems may be inserted/retained to keep words easy to pronounce and clearly audible (commonest in B vocabulary)." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:EXC_A_COMPOUND a ns:Exception ;
+    rdfs:label "Non-Ideological A-Vocab Compounds" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Appendix footnote 2 notes that convenient everyday compounds like 'speakwrite' exist inside the A vocabulary without special ideological coloring." ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:AF_UN a ns:Affix ;
+    rdfs:label "un-" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Universal negation prefix replacing lexical antonyms." ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:AF_PLUS a ns:Affix ;
+    rdfs:label "plus-" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Scalar intensifier meaning 'very' or 'more'." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:AF_DOUBLEPLUS a ns:Affix ;
+    rdfs:label "doubleplus-" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Superlative intensifier meaning 'extremely' or 'superlatively'." ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:AF_ANTE a ns:Affix ;
+    rdfs:label "ante-" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Temporal prepositional prefix meaning 'before'." ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:AF_POST a ns:Affix ;
+    rdfs:label "post-" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Temporal prepositional prefix meaning 'after'." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:AF_UP a ns:Affix ;
+    rdfs:label "up-" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Directional/hierarchical prefix indicating 'above/upward'." ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:AF_DOWN a ns:Affix ;
+    rdfs:label "down-" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Directional/hierarchical prefix indicating 'below/downward'." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:AF_MAL a ns:Affix ;
+    rdfs:label "mal-" ;
+    ns:layer "Orwell Novel (1949)" ;
+    rdfs:comment "Indicates treasonous inaccuracy or discrepancy from current Party truth." ;
+    dcterms:source ns:cite_orwell1949_novel .
+
+ns:AF_OLD a ns:Affix ;
+    rdfs:label "old-" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Derogatory reference to pre-Ingsoc ideas, speech, or eras." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:AF_MINI a ns:Affix ;
+    rdfs:label "mini-" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Truncated form of 'Ministry of ...' used in institutional B-vocabulary blends." ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:AF_FUL a ns:Affix ;
+    rdfs:label "-ful" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Universal productive adjective suffix attached to noun-verb stems." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:AF_WISE a ns:Affix ;
+    rdfs:label "-wise" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Invariable productive adverb suffix replacing Oldspeak '-ly' and irregular adverbs." ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:AF_ED a ns:Affix ;
+    rdfs:label "-ed" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Uniform preterite and past participle suffix for all regular/regularized verbs." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:AF_S a ns:Affix ;
+    rdfs:label "-s / -es" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Universal plural marker for all nouns." ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:AF_ER_EST a ns:Affix ;
+    rdfs:label "-er / -est" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Universal comparative and superlative suffixes replacing better/best and more/most." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:AF_AGENT_ER a ns:Affix ;
+    rdfs:label "-er (Agentive)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Verbal noun agentive suffix illustrated in goodthinker, oldthinkers, and duckspeaker." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:LX_GOODTHINK a ns:Lexeme ;
+    rdfs:label "goodthink" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Canonical B-vocabulary noun-verb paradigm: goodthink, goodthinked, goodthinking, goodthinkful, goodthinkwise, goodthinker." ;
+    ns:oldspeakEquivalent "orthodoxy / to think in an orthodox manner" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:LX_CRIMETHINK a ns:Lexeme ;
+    rdfs:label "crimethink" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Blanket B-vocabulary term for all unorthodox thoughts, absorbing political concepts of liberty and equality." ;
+    ns:oldspeakEquivalent "thoughtcrime; also absorbs liberty & equality" ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:LX_DOUBLETHINK a ns:Lexeme ;
+    rdfs:label "doublethink" ;
+    ns:layer "Orwell Novel (1949)" ;
+    rdfs:comment "Central cognitive mechanism of Ingsoc enabling Party members to avoid recognizing Oldspeak meanings or historical falsification." ;
+    ns:oldspeakEquivalent "simultaneously holding two contradictory beliefs as true" ;
+    dcterms:source ns:cite_orwell1949_novel, ns:cite_orwell1949_appendix .
+
+ns:LX_DUCKSPEAK a ns:Lexeme ;
+    rdfs:label "duckspeak" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Ambivalent B word praising orthodox automatic speech ('doubleplusgood duckspeaker') and condemning enemies' speech." ;
+    ns:oldspeakEquivalent "to quack like a duck (automatic vocalization)" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:LX_BELLYFEEL a ns:Lexeme ;
+    rdfs:label "bellyfeel" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Subtilized B word appearing in Times example 'Oldthinkers unbellyfeel Ingsoc'." ;
+    ns:oldspeakEquivalent "blind, enthusiastic emotional acceptance" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:LX_OLDTHINK a ns:Lexeme ;
+    rdfs:label "oldthink" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Blanket derogatory B term fusing wickedness/decadence with pre-Ingsoc objectivity and rationalism." ;
+    ns:oldspeakEquivalent "pre-revolutionary ideas; objectivity & rationalism" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:LX_SEXCRIME a ns:Lexeme ;
+    rdfs:label "sexcrime" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Blanket B word covering fornication, adultery, homosexuality, and pleasure-seeking intercourse alike." ;
+    ns:oldspeakEquivalent "all sexual immorality / non-procreative sex" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:LX_GOODSEX a ns:Lexeme ;
+    rdfs:label "goodsex" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "B-vocabulary binary opposite of sexcrime: marital intercourse solely to beget children, without pleasure." ;
+    ns:oldspeakEquivalent "chastity / procreative marital duty" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:LX_PROLEFEED a ns:Lexeme ;
+    rdfs:label "prolefeed" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Frankly cynical B-vocabulary term acknowledging how Oceania pacifies the Proles." ;
+    ns:oldspeakEquivalent "rubbishy entertainment and spurious news for the masses" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:LX_JOYCAMP a ns:Lexeme ;
+    rdfs:label "joycamp" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Classic B-vocabulary euphemistic inversion masking brutality with positive lexical roots." ;
+    ns:oldspeakEquivalent "forced-labour camp" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:LX_INGSOC a ns:Lexeme ;
+    rdfs:label "Ingsoc" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Telescoped two-syllable B word serving as the state ideology and absorbing the concept of 'Science'." ;
+    ns:oldspeakEquivalent "English Socialism" ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:LX_THINKPOL a ns:Lexeme ;
+    rdfs:label "Thinkpol" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Non-etymological B-vocabulary contraction (contrast order with crimethink)." ;
+    ns:oldspeakEquivalent "Thought Police" ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:LX_MINITRUE a ns:Lexeme ;
+    rdfs:label "Minitrue / Minitruthful" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Syllabic blend with euphonic irregular adjective Minitruthful (instead of *Minitrueful)." ;
+    ns:oldspeakEquivalent "Ministry of Truth (propaganda & falsification)" ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:LX_MINIPAX a ns:Lexeme ;
+    rdfs:label "Minipax / Minipeaceful" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Euphemistic inversion with euphonic irregular adjective Minipeaceful (instead of *Minipaxful)." ;
+    ns:oldspeakEquivalent "Ministry of Peace (Ministry of War)" ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:LX_MINILUV a ns:Lexeme ;
+    rdfs:label "Miniluv / Minilovely" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Euphemistic inversion with euphonic irregular adjective Minilovely (instead of *Miniloveful)." ;
+    ns:oldspeakEquivalent "Ministry of Love (torture & law enforcement)" ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:LX_MINIPLENTY a ns:Lexeme ;
+    rdfs:label "Miniplenty" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Euphemistic syllabic blend controlling economic reality." ;
+    ns:oldspeakEquivalent "Ministry of Plenty (economic scarcity & rationing)" ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:LX_DEPTS a ns:Lexeme ;
+    rdfs:label "Recdep / Ficdep / Teledep" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Institutional syllabic contractions inside Minitrue stripping historical associations." ;
+    ns:oldspeakEquivalent "Records / Fiction / Teleprogrammes Departments" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:LX_UNPERSON a ns:Lexeme ;
+    rdfs:label "unperson" ;
+    ns:layer "Orwell Novel (1949)" ;
+    rdfs:comment "Un- negated noun denoting someone retroactively deleted from history." ;
+    ns:oldspeakEquivalent "person erased/vaporized from existence and records" ;
+    dcterms:source ns:cite_orwell1949_novel .
+
+ns:LX_SPEAKWRITE a ns:Lexeme ;
+    rdfs:label "speakwrite" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "A-vocabulary compound abbreviation cited in Appendix footnote 2 as non-ideological." ;
+    ns:oldspeakEquivalent "voice-to-text dictation machine" ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:LX_TIMES_SLIP a ns:Lexeme ;
+    rdfs:label "upsub antefiling fullwise" ;
+    ns:layer "Orwell Novel (1949)" ;
+    rdfs:comment "Illustrative telegraphic directive from the Times Records Dept (Part I, Ch. 4) combining prepositional prefixing, -wise adverbialization, and zero-article compression." ;
+    ns:oldspeakEquivalent "submit upward before filing, completely" ;
+    dcterms:source ns:cite_orwell1949_novel .
+
+ns:LX_FREE a ns:Lexeme ;
+    rdfs:label "free (purged)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Retained A-vocab word stripped of political and intellectual senses." ;
+    ns:oldspeakEquivalent "physically unobstructed ('free from lice/weeds')" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:LX_EQUAL a ns:Lexeme ;
+    rdfs:label "equal (purged)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Retained word purged of political equality; 'All mans are equal' reads like 'All men are redhaired'." ;
+    ns:oldspeakEquivalent "identical in size, weight, or strength" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:LX_KNIFE a ns:Lexeme ;
+    rdfs:label "knife (N/V)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Demonstrates NV unification even where Oldspeak noun and verb are etymologically unrelated." ;
+    ns:oldspeakEquivalent "knife (noun) + cut (verb)" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:LX_THINK a ns:Lexeme ;
+    rdfs:label "think (N/V)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Demonstrates same-root NV unification deleting the noun 'thought'." ;
+    ns:oldspeakEquivalent "think (verb) + thought (noun)" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:LX_UNGOOD_SCALE a ns:Lexeme ;
+    rdfs:label "doubleplusungood / ungood / plusgood / doubleplusgood" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Compositional evaluative scale formed from a single root 'good' using un-, plus-, and doubleplus-." ;
+    ns:oldspeakEquivalent "horrible / bad / great / excellent" ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_orwell1949_novel .
+
+ns:LX_REG_EXAMPLES a ns:Lexeme ;
+    rdfs:label "stealed / thinked / mans / oxes / lifes / gooder / goodest" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Canonical Appendix examples illustrating total verb, plural, and comparative regularization." ;
+    ns:oldspeakEquivalent "stole / thought / men / oxen / lives / better / best" ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:LX_BLACKWHITE a ns:Lexeme ;
+    rdfs:label "blackwhite" ;
+    ns:layer "Orwell Novel (1949)" ;
+    rdfs:comment "B-vocabulary term from Goldstein's book denoting loyal contradiction of objective perception." ;
+    ns:oldspeakEquivalent "willingness to claim black is white when demanded by the Party" ;
+    dcterms:source ns:cite_orwell1949_novel .
+
+ns:LX_CRIMESTOP a ns:Lexeme ;
+    rdfs:label "crimestop" ;
+    ns:layer "Orwell Novel (1949)" ;
+    rdfs:comment "Instinctive mental brake preventing heretical reasoning from starting." ;
+    ns:oldspeakEquivalent "protective stupidity halting dangerous thoughts" ;
+    dcterms:source ns:cite_orwell1949_novel .
+
+ns:LX_OWNLIFE a ns:Lexeme ;
+    rdfs:label "ownlife" ;
+    ns:layer "Orwell Novel (1949)" ;
+    rdfs:comment "Derogatory B-vocab compound stigmatizing privacy and solitary hobbies." ;
+    ns:oldspeakEquivalent "individualism and eccentricity" ;
+    dcterms:source ns:cite_orwell1949_novel .
+
+ns:LX_FACECRIME a ns:Lexeme ;
+    rdfs:label "facecrime" ;
+    ns:layer "Orwell Novel (1949)" ;
+    rdfs:comment "B-vocab compound criminalizing involuntary micro-expressions." ;
+    ns:oldspeakEquivalent "wearing an improper facial expression" ;
+    dcterms:source ns:cite_orwell1949_novel .
+
+ns:LX_ARTSEM a ns:Lexeme ;
+    rdfs:label "artsem" ;
+    ns:layer "Orwell Novel (1949)" ;
+    rdfs:comment "Telescoped compound replacing natural procreation with state-mandated reproduction." ;
+    ns:oldspeakEquivalent "artificial insemination" ;
+    dcterms:source ns:cite_orwell1949_novel .
+
+ns:LX_MALREPORT a ns:Lexeme ;
+    rdfs:label "malreport / malquoted" ;
+    ns:layer "Orwell Novel (1949)" ;
+    rdfs:comment "Telegraphic mal- forms marking records contradicting current Party orthodoxy." ;
+    ns:oldspeakEquivalent "erroneous or outdated report/quotation" ;
+    dcterms:source ns:cite_orwell1949_novel .
+
+ns:DEL_BAD a ns:DeletedConcept ;
+    rdfs:label "bad" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Purged antonym replaced by ungood." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:DEL_THOUGHT a ns:DeletedConcept ;
+    rdfs:label "thought (noun)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Purged noun replaced by noun-verb think." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:DEL_CUT a ns:DeletedConcept ;
+    rdfs:label "cut (verb)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Purged verb replaced by noun-verb knife." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:DEL_WARM a ns:DeletedConcept ;
+    rdfs:label "warm" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Purged antonym replaced by uncold." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:DEL_WELL a ns:DeletedConcept ;
+    rdfs:label "well (adverb)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Purged irregular adverb replaced by goodwise." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:DEL_WHOM_SHALL a ns:DeletedConcept ;
+    rdfs:label "whom / shall / should" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Pruned closed-class forms replaced by who / will / would." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:DEL_IRREG_FORMS a ns:DeletedConcept ;
+    rdfs:label "swam, gave, brought, spoke, taken, better, best" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "All irregular verb past/participle forms, umlaut plurals, and suppletive comparatives purged." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:DEL_LIBERTY_EQ a ns:DeletedConcept ;
+    rdfs:label "liberty & political equality" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Absorbed and erased by blanket term crimethink; political sense excised from 'free' and 'equal'." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:DEL_OBJ_RAT a ns:DeletedConcept ;
+    rdfs:label "objectivity & rationalism" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Absorbed and erased by blanket term oldthink." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:DEL_SCIENCE a ns:DeletedConcept ;
+    rdfs:label "Science (as habit of mind)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "No Newspeak word exists; sufficiently covered by Ingsoc and compartmentalized C lists." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:DEL_VIRTUES a ns:DeletedConcept ;
+    rdfs:label "honour, justice, morality, democracy, religion, internationalism" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Abstract humanist/civic nouns outright abolished from the Eleventh Edition." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:DEL_SEX_TAX a ns:DeletedConcept ;
+    rdfs:label "fornication, adultery, homosexuality (distinct labels)" ;
+    ns:layer "Orwell Appendix (1949)" ;
+    rdfs:comment "Collapsed into single undifferentiated category sexcrime outside narrow C-vocabulary manuals." ;
+    dcterms:source ns:cite_orwell1949_appendix .
+
+ns:ANT_GESTAPO a ns:HistoricalAntecedent ;
+    rdfs:label "Nazi Abbreviations (Nazi, Gestapo)" ;
+    ns:layer "Orwell Antecedents & Essays" ;
+    rdfs:comment "Explicitly cited in the Appendix as early twentieth-century totalitarian telescoped words." ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_young1991_totalitarian, ns:cite_klemperer1947_lti .
+
+ns:ANT_SOVIET a ns:HistoricalAntecedent ;
+    rdfs:label "Soviet Contractions (Comintern, Agitprop, Inprecorr, Politburo, Kolkhoz)" ;
+    ns:layer "Orwell Antecedents & Essays" ;
+    rdfs:comment "Syllabic bureaucratic contractions analyzed by Orwell (Appendix) and Young (1991) for stripping historical associations." ;
+    dcterms:source ns:cite_orwell1949_appendix, ns:cite_young1991_totalitarian .
+
+ns:ANT_BASIC a ns:HistoricalAntecedent ;
+    rdfs:label "Basic English (C. K. Ogden)" ;
+    ns:layer "Orwell Antecedents & Essays" ;
+    rdfs:comment "850-word simplified English that Orwell engaged with at the BBC and inverted as a conceptual foil for Newspeak." ;
+    dcterms:source ns:cite_ogden1930_basic, ns:cite_orwell1946_politics .
+
+ns:ANT_ESPERANTO a ns:HistoricalAntecedent ;
+    rdfs:label "Esperanto Agglutination (mal- prefix)" ;
+    ns:layer "Orwell Antecedents & Essays" ;
+    rdfs:comment "Parallel antonymic prefixation (malbona ↔ ungood); Verloren van Themaat (1983) notes Newspeak as an 'anti-Esperanto'." ;
+    dcterms:source ns:cite_verloren1983_esperanto .
+
+ns:ANT_POLITICS_ESSAY a ns:HistoricalAntecedent ;
+    rdfs:label "Politics and the English Language" ;
+    ns:layer "Orwell Antecedents & Essays" ;
+    rdfs:comment "Orwell's essay diagnosing dying metaphors, pretentious diction, and meaningless words as reciprocal causes of political decay." ;
+    dcterms:source ns:cite_orwell1946_politics .
+
+ns:ENH_LTI a ns:Enhancement ;
+    rdfs:label "LTI Philological Model (Klemperer)" ;
+    ns:layer "Later Enhancements & Scholarship" ;
+    rdfs:comment "Empirical confirmation and expansion of Newspeak-like mechanisms in real Nazi German: mechanical repetition, euphemistic camouflage, acronymic distancing, and semantic narrowing." ;
+    dcterms:source ns:cite_klemperer1947_lti .
+
+ns:ENH_COUNTERLANG a ns:Enhancement ;
+    rdfs:label "Totalitarian Language & Counterlanguages (Young)" ;
+    ns:layer "Later Enhancements & Scholarship" ;
+    rdfs:comment "Crucial enhancement showing that real totalitarian rhetoric breeds skepticism and ironic 'counterlanguages' that reinscribe suppressed reality, limiting Newspeak's theoretical closure." ;
+    dcterms:source ns:cite_young1991_totalitarian, ns:cite_burgess1978_1985 .
+
+ns:ENH_CRITICAL_LING a ns:Enhancement ;
+    rdfs:label "Critical Linguistics & CDA (Fowler, Hodge, Kress)" ;
+    ns:layer "Later Enhancements & Scholarship" ;
+    rdfs:comment "Extends Orwell's lexical rules into syntax and news discourse via nominalization, agentless passives, over-lexicalization, and re-lexicalization." ;
+    ns:formalPattern "Agent-obscuring passive / nominalization + re-lexicalization" ;
+    dcterms:source ns:cite_fowler1979_1991_critical .
+
+ns:ENH_JARGON_DICT a ns:Enhancement ;
+    rdfs:label "Institutional Jargon Extension (Green)" ;
+    ns:layer "Later Enhancements & Scholarship" ;
+    rdfs:comment "Maps modern bureaucratic, military, corporate, and political jargon as diffused, real-world realizations of B and C vocabularies." ;
+    dcterms:source ns:cite_green1984_jargon .
+
+ns:ENH_DOUBLESPEAK a ns:Enhancement ;
+    rdfs:label "Doublespeak 4-Part Typology (Lutz)" ;
+    ns:layer "Later Enhancements & Scholarship" ;
+    rdfs:comment "Operationalizes Orwellian language into four testable categories: (1) Euphemism, (2) Jargon, (3) Gobbledygook / Bureaucratese, and (4) Inflated Language." ;
+    dcterms:source ns:cite_lutz1989_doublespeak .
+
+ns:ENH_UNSPEAK a ns:Enhancement ;
+    rdfs:label "Unspeak: Presuppositional Framing (Poole)" ;
+    ns:layer "Later Enhancements & Scholarship" ;
+    rdfs:comment "Modernizes Newspeak for non-totalitarian media: instead of deleting words, 'Unspeak' uses a single loaded word/phrase to embed ideological presuppositions and preempt counter-argument." ;
+    dcterms:source ns:cite_poole2006_unspeak .
+
+ns:ENH_SILENCE a ns:Enhancement ;
+    rdfs:label "Strategic & Implicit Silence (Dimitrov)" ;
+    ns:layer "Later Enhancements & Scholarship" ;
+    rdfs:comment "Extends lexical erasure to modern PR/politics: omitting frames, saturating channels with bland discourse, and controlling which questions remain askable." ;
+    dcterms:source ns:cite_dimitrov2019_silence .
+
+ns:ENH_WHORF_CRITIQUE a ns:Enhancement ;
+    rdfs:label "Determinism Critique & Mentalese (Chomsky, Pullum, Pinker)" ;
+    ns:layer "Later Enhancements & Scholarship" ;
+    rdfs:comment "Rejects strong linguistic determinism (eliminating a word does not eliminate the innate concept in 'mentalese'), while leaving weak framing/accessibility effects (relativity) plausible." ;
+    dcterms:source ns:cite_chomsky1979_language, ns:cite_pullum1989_eskimo, ns:cite_pinker1994_instinct .
+
+ns:ENH_NEOLOGISM_TAX a ns:Enhancement ;
+    rdfs:label "Seven-Type Neologism Taxonomy (Praditya)" ;
+    ns:layer "Later Enhancements & Scholarship" ;
+    rdfs:comment "Formalizes Newspeak word-formation into seven neologism categories and documents cross-linguistic translation strategies." ;
+    dcterms:source ns:cite_praditya2020_neologisms, ns:cite_translation2024_intrinsic .
+
+ns:ENH_RULE_CONSISTENCY a ns:Enhancement ;
+    rdfs:label "Cross-Linguistic Rule-Consistency Constraint (2024)" ;
+    ns:layer "Later Enhancements & Scholarship" ;
+    rdfs:comment "Formalizes that preserving Newspeak's ideological rigidity in translation requires strict rule consistency (e.g., translating doubleplusungood with the same negative/intensifier morphemes as ungood/plusgood, not ad-hoc 'doublebad')." ;
+    ns:formalPattern "T(doubleplus- + un- + X) = T_int2 ⊕ T_neg ⊕ T(X)" ;
+    dcterms:source ns:cite_translation2024_intrinsic .
+
+ns:VC_A ns:attested_in ns:SRC_APPENDIX .
+ns:VC_B ns:attested_in ns:SRC_APPENDIX .
+ns:VC_C ns:attested_in ns:SRC_APPENDIX .
+ns:VC_COUNTERLANG ns:attested_in ns:SRC_ENHANCEMENTS .
+ns:VC_A ns:governed_by ns:PR_PURGE_SECONDARY .
+ns:VC_A ns:governed_by ns:PR_REDUCTION .
+ns:VC_B ns:governed_by ns:PR_UNTHINKABILITY .
+ns:VC_B ns:governed_by ns:PR_UNCONSCIOUSNESS .
+ns:VC_C ns:governed_by ns:PR_PURGE_SECONDARY .
+ns:PR_IDEOLOGICAL_TRANS ns:governed_by ns:PR_MEMORY_CONTROL .
+ns:PR_REDUCTION ns:governed_by ns:PR_UNTHINKABILITY .
+ns:PR_UNCONSCIOUSNESS ns:governed_by ns:PR_UNTHINKABILITY .
+ns:R_POS_INTERCHANGE ns:applies_to ns:VC_A .
+ns:R_POS_INTERCHANGE ns:applies_to ns:VC_B .
+ns:R_POS_INTERCHANGE ns:applies_to ns:VC_C .
+ns:R_NV_UNIFICATION ns:subclass_of ns:R_POS_INTERCHANGE .
+ns:R_ADJ_FUL ns:uses_affix ns:AF_FUL .
+ns:R_ADV_WISE ns:uses_affix ns:AF_WISE .
+ns:R_NEG_UN ns:uses_affix ns:AF_UN .
+ns:R_INTENS_PLUS ns:uses_affix ns:AF_PLUS .
+ns:R_INTENS_PLUS ns:uses_affix ns:AF_DOUBLEPLUS .
+ns:R_PREP_PREFIX ns:uses_affix ns:AF_ANTE .
+ns:R_PREP_PREFIX ns:uses_affix ns:AF_POST .
+ns:R_PREP_PREFIX ns:uses_affix ns:AF_UP .
+ns:R_PREP_PREFIX ns:uses_affix ns:AF_DOWN .
+ns:R_REG_VERB ns:uses_affix ns:AF_ED .
+ns:R_REG_PLURAL ns:uses_affix ns:AF_S .
+ns:R_REG_COMP ns:uses_affix ns:AF_ER_EST .
+ns:R_SYLLABIC_ABBR ns:uses_affix ns:AF_MINI .
+ns:R_ANTONYM_ELIM ns:derives_from ns:R_NEG_UN .
+ns:R_B_COMPOUND ns:applies_to ns:VC_B .
+ns:R_NON_ETYM ns:applies_to ns:VC_B .
+ns:R_SYLLABIC_ABBR ns:applies_to ns:VC_B .
+ns:R_STACCATO ns:governed_by ns:PR_UNCONSCIOUSNESS .
+ns:R_BLANKET_WORD ns:applies_to ns:VC_B .
+ns:R_AMBIVALENCE ns:applies_to ns:VC_B .
+ns:R_EUPHEMISM_INV ns:applies_to ns:VC_B .
+ns:R_C_COMPARTMENT ns:applies_to ns:VC_C .
+ns:R_SEMANTIC_BLEACH ns:applies_to ns:VC_A .
+ns:R_SEMANTIC_BLEACH ns:applies_to ns:VC_C .
+ns:R_TELEGRAPHIC ns:attested_in ns:SRC_NOVEL .
+ns:R_REG_VERB ns:has_exception ns:EXC_CLOSED_CLASS .
+ns:EXC_CLOSED_CLASS ns:has_exception ns:EXC_WHOM_SHALL .
+ns:R_EUPHONY ns:overrides ns:R_ADJ_FUL .
+ns:R_EUPHONY ns:overrides ns:R_REG_VERB .
+ns:EXC_EUPHONY_OV ns:derives_from ns:R_EUPHONY .
+ns:EXC_A_COMPOUND ns:has_exception ns:R_B_COMPOUND .
+ns:R_ANTONYM_ELIM ns:eliminates ns:DEL_BAD .
+ns:R_ANTONYM_ELIM ns:eliminates ns:DEL_WARM .
+ns:R_NV_UNIFICATION ns:eliminates ns:DEL_THOUGHT .
+ns:R_NV_UNIFICATION ns:eliminates ns:DEL_CUT .
+ns:R_ADV_WISE ns:eliminates ns:DEL_WELL .
+ns:EXC_WHOM_SHALL ns:eliminates ns:DEL_WHOM_SHALL .
+ns:R_REG_VERB ns:eliminates ns:DEL_IRREG_FORMS .
+ns:R_REG_PLURAL ns:eliminates ns:DEL_IRREG_FORMS .
+ns:R_REG_COMP ns:eliminates ns:DEL_IRREG_FORMS .
+ns:LX_CRIMETHINK ns:eliminates ns:DEL_LIBERTY_EQ .
+ns:LX_OLDTHINK ns:eliminates ns:DEL_OBJ_RAT .
+ns:LX_INGSOC ns:replaces ns:DEL_SCIENCE .
+ns:R_BLANKET_WORD ns:eliminates ns:DEL_VIRTUES .
+ns:LX_SEXCRIME ns:eliminates ns:DEL_SEX_TAX .
+ns:LX_GOODTHINK ns:example_of ns:R_B_COMPOUND .
+ns:LX_GOODTHINK ns:uses_affix ns:AF_AGENT_ER .
+ns:LX_GOODTHINK ns:uses_affix ns:AF_FUL .
+ns:LX_GOODTHINK ns:uses_affix ns:AF_WISE .
+ns:LX_CRIMETHINK ns:example_of ns:R_BLANKET_WORD .
+ns:LX_CRIMETHINK ns:example_of ns:R_NON_ETYM .
+ns:LX_THINKPOL ns:example_of ns:R_NON_ETYM .
+ns:LX_DUCKSPEAK ns:example_of ns:R_AMBIVALENCE .
+ns:LX_DUCKSPEAK ns:governed_by ns:PR_UNCONSCIOUSNESS .
+ns:LX_BELLYFEEL ns:example_of ns:R_B_COMPOUND .
+ns:LX_OLDTHINK ns:uses_affix ns:AF_OLD .
+ns:LX_OLDTHINK ns:example_of ns:R_BLANKET_WORD .
+ns:LX_SEXCRIME ns:example_of ns:R_BLANKET_WORD .
+ns:LX_GOODSEX ns:example_of ns:VC_B .
+ns:LX_PROLEFEED ns:example_of ns:R_STACCATO .
+ns:LX_JOYCAMP ns:example_of ns:R_EUPHEMISM_INV .
+ns:LX_MINITRUE ns:example_of ns:EXC_EUPHONY_OV .
+ns:LX_MINIPAX ns:example_of ns:R_EUPHEMISM_INV .
+ns:LX_MINIPAX ns:example_of ns:EXC_EUPHONY_OV .
+ns:LX_MINILUV ns:example_of ns:R_EUPHEMISM_INV .
+ns:LX_MINILUV ns:example_of ns:EXC_EUPHONY_OV .
+ns:LX_MINIPLENTY ns:example_of ns:R_EUPHEMISM_INV .
+ns:LX_DEPTS ns:example_of ns:R_SYLLABIC_ABBR .
+ns:LX_INGSOC ns:example_of ns:R_SYLLABIC_ABBR .
+ns:LX_SPEAKWRITE ns:example_of ns:EXC_A_COMPOUND .
+ns:LX_UNPERSON ns:uses_affix ns:AF_UN .
+ns:LX_TIMES_SLIP ns:example_of ns:R_TELEGRAPHIC .
+ns:LX_TIMES_SLIP ns:example_of ns:R_PREP_PREFIX .
+ns:LX_FREE ns:example_of ns:R_SEMANTIC_BLEACH .
+ns:LX_EQUAL ns:example_of ns:R_SEMANTIC_BLEACH .
+ns:LX_KNIFE ns:example_of ns:R_NV_UNIFICATION .
+ns:LX_THINK ns:example_of ns:R_NV_UNIFICATION .
+ns:LX_UNGOOD_SCALE ns:example_of ns:R_INTENS_PLUS .
+ns:LX_UNGOOD_SCALE ns:example_of ns:R_NEG_UN .
+ns:LX_REG_EXAMPLES ns:example_of ns:R_REG_VERB .
+ns:LX_REG_EXAMPLES ns:example_of ns:R_REG_PLURAL .
+ns:LX_REG_EXAMPLES ns:example_of ns:R_REG_COMP .
+ns:LX_DOUBLETHINK ns:governed_by ns:PR_MEMORY_CONTROL .
+ns:LX_BLACKWHITE ns:derives_from ns:LX_DOUBLETHINK .
+ns:LX_CRIMESTOP ns:governed_by ns:PR_UNTHINKABILITY .
+ns:LX_OWNLIFE ns:example_of ns:VC_B .
+ns:LX_FACECRIME ns:example_of ns:VC_B .
+ns:LX_ARTSEM ns:example_of ns:R_SYLLABIC_ABBR .
+ns:LX_MALREPORT ns:uses_affix ns:AF_MAL .
+ns:R_SYLLABIC_ABBR ns:derives_from ns:ANT_GESTAPO .
+ns:R_SYLLABIC_ABBR ns:derives_from ns:ANT_SOVIET .
+ns:PR_REDUCTION ns:derives_from ns:ANT_BASIC .
+ns:R_NEG_UN ns:derives_from ns:ANT_ESPERANTO .
+ns:PR_UNTHINKABILITY ns:derives_from ns:ANT_POLITICS_ESSAY .
+ns:ENH_LTI ns:enhances ns:R_EUPHEMISM_INV .
+ns:ENH_LTI ns:extends_to ns:ANT_GESTAPO .
+ns:ENH_COUNTERLANG ns:produces ns:VC_COUNTERLANG .
+ns:ENH_COUNTERLANG ns:critiques ns:PR_UNTHINKABILITY .
+ns:ENH_CRITICAL_LING ns:enhances ns:R_SEMANTIC_BLEACH .
+ns:ENH_CRITICAL_LING ns:extends_to ns:VC_B .
+ns:ENH_JARGON_DICT ns:extends_to ns:VC_C .
+ns:ENH_DOUBLESPEAK ns:enhances ns:R_EUPHEMISM_INV .
+ns:ENH_UNSPEAK ns:enhances ns:R_BLANKET_WORD .
+ns:ENH_SILENCE ns:extends_to ns:PR_REDUCTION .
+ns:ENH_WHORF_CRITIQUE ns:critiques ns:PR_UNTHINKABILITY .
+ns:ENH_NEOLOGISM_TAX ns:enhances ns:R_B_COMPOUND .
+ns:ENH_RULE_CONSISTENCY ns:enhances ns:R_NEG_UN .
+ns:ENH_RULE_CONSISTENCY ns:enhances ns:R_INTENS_PLUS .

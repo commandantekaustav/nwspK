@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/newspeak-knowledge-graph/schema.json",
+  "title": "Newspeak Lexical Knowledge Graph Schema",
+  "description": "Schema for a directed, typed property graph capturing George Orwell's comprehensive rules of Newspeak (1984) and meaningful post-1949 scholarly analyses, critiques, and extensions.",
+  "type": "object",
+  "required": ["metadata", "node_types", "edge_types", "nodes", "edges"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": ["title", "version", "description", "created", "citations_dir", "citation_registry"],
+      "properties": {
+        "title": { "type": "string" },
+        "version": { "type": "string" },
+        "description": { "type": "string" },
+        "created": { "type": "string" },
+        "citations_dir": { "type": "string" },
+        "citation_registry": { "type": "string" }
+      }
+    },
+    "node_types": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "edge_types": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "type", "layer", "description", "citation_ids"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Z]+_[A-Za-z0-9_]+$" },
+          "label": { "type": "string" },
+          "type": {
+            "enum": [
+              "Rule",
+              "VocabularyClass",
+              "Affix",
+              "Lexeme",
+              "DeletedConcept",
+              "IdeologicalPrinciple",
+              "Enhancement",
+              "HistoricalAntecedent",
+              "Exception",
+              "SourceLayer"
+            ]
+          },
+          "layer": {
+            "enum": [
+              "Orwell Appendix (1949)",
+              "Orwell Novel (1949)",
+              "Orwell Antecedents & Essays",
+              "Later Enhancements & Scholarship"
+            ]
+          },
+          "domain": { "type": "string" },
+          "description": { "type": "string" },
+          "formal_pattern": { "type": "string" },
+          "examples": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "oldspeak_equivalent": { "type": "string" },
+          "year": { "type": "string" },
+          "citation_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "source", "target", "relation", "citation_ids"],
+        "properties": {
+          "id": { "type": "string" },
+          "source": { "type": "string" },
+          "target": { "type": "string" },
+          "relation": {
+            "enum": [
+              "APPLIES_TO",
+              "GOVERNED_BY",
+              "PRODUCES",
+              "ELIMINATES",
+              "REPLACES",
+              "OVERRIDES",
+              "HAS_EXCEPTION",
+              "USES_AFFIX",
+              "DERIVES_FROM",
+              "ENHANCES",
+              "CRITIQUES",
+              "EXTENDS_TO",
+              "EXAMPLE_OF",
+              "ATTESTED_IN",
+              "CONFLICTS_WITH",
+              "SUBCLASS_OF"
+            ]
+          },
+          "rationale": { "type": "string" },
+          "citation_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

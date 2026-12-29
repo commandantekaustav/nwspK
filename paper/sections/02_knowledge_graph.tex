@@ -1,0 +1,60 @@
+% EVIDENCE: newspeak-knowledge-graph/graph/newspeak_graph.json
+To ground our engineering artifacts in Orwell's specification rather than ad-hoc heuristics, we formalize Newspeak as a citation-backed lexical knowledge graph, \texttt{newspeak-knowledge-graph}.
+The graph consolidates Orwell's 1949 Appendix and novel attestations alongside historical antecedents and post-1949 linguistic scholarship into a machine-readable property graph exported to JSON, flat CSV tables, and W3C RDF/Turtle (\texttt{newspeak\_graph.ttl}).
+
+\subsection{Schema and Citation Provenance}
+\label{sec:kg-schema}
+% EVIDENCE: newspeak-knowledge-graph/graph/newspeak_graph.json
+The graph spans four provenance layers: \textit{Orwell Appendix (1949)} (86 nodes), \textit{Orwell Novel (1949)} (12 nodes), \textit{Orwell Antecedents \& Essays} (6 nodes), and \textit{Later Enhancements \& Scholarship} (12 nodes).
+In total, it contains 116 nodes across 10 typed classes---\texttt{Lexeme} (32), \texttt{Rule} (22), \texttt{Affix} (16), \texttt{DeletedConcept} (12), \texttt{Enhancement} (10), \texttt{IdeologicalPrinciple} (6), \texttt{VocabularyClass} (5), \texttt{HistoricalAntecedent} (5), \texttt{Exception} (4), and \texttt{SourceLayer} (4)---connected by 124 directed edges across 15 relation types (most commonly \texttt{EXAMPLE\_OF}: 34, \texttt{USES\_AFFIX}: 19, \texttt{ELIMINATES}: 13, \texttt{GOVERNED\_BY}: 12, \texttt{APPLIES\_TO}: 12, \texttt{DERIVES\_FROM}: 8, and \texttt{ENHANCES}: 7, along with \texttt{ATTESTED\_IN}, \texttt{EXTENDS\_TO}, \texttt{HAS\_EXCEPTION}, \texttt{OVERRIDES}, \texttt{CRITIQUES}, \texttt{SUBCLASS\_OF}, \texttt{REPLACES}, and \texttt{PRODUCES}).
+
+% EVIDENCE: newspeak-knowledge-graph/citations/bibliography.bib
+Schema constraints are enforced by \texttt{schema.json} and checked programmatically by \texttt{build\_and\_validate.py}, which validates referential integrity, regenerates derived exports, and verifies that every rule and enhancement cites at least one entry in \texttt{citations/bibliography.bib} (18/18 BibTeX keys verified, 100\% citation coverage).
+Traceability tables (\texttt{rule\_evidence\_map.md} and \texttt{claim\_to\_citation\_table.md}) map each node directly to its primary or scholarly source, and an interactive HTML explorer (\texttt{visualizer/index.html}) supports browsing by layer or node type.
+
+\subsection{Core Grammar and Exceptions}
+\label{sec:kg-grammar}
+% EVIDENCE: newspeak-knowledge-graph/citations/bibliography.bib
+The 22 \texttt{Rule} nodes encode Orwell's three-tier lexicon---\textbf{A} (everyday utility), \textbf{B} (ideological compounds), and \textbf{C} (technical/scientific terms)---\cite{orwell1949_appendix,orwell1949_novel} together with its core structural regularizations:
+\begin{itemize}
+  \item \textbf{POS interchangeability:} Any base stem can function across noun, verb, adjective, and adverb roles without separate lexical entries (e.g., \textit{thought} subsuming \textit{think}).
+  \item \textbf{Productive affixation:} Polarity and intensification are factored into uniform operators---\texttt{un-}, \texttt{plus-}, \texttt{doubleplus-}, \texttt{-ful}, and \texttt{-wise}---eliminating near-synonyms such as \textit{bad}, \textit{splendid}, and \textit{excellent}.
+  \item \textbf{Morphological regularization:} Past tenses and participles collapse to \texttt{-ed}, plurals to \texttt{-s/-es}, and comparatives/superlatives to \texttt{-er/-est}.
+\end{itemize}
+
+% EVIDENCE: newspeak-knowledge-graph/graph/newspeak_graph.json
+Crucially for software implementation, the graph records 4 explicit \texttt{Exception} nodes where strict regularity gives way:
+(1) \textit{Closed-Class Irregular Retention} (\texttt{EXC\_CLOSED\_CLASS}) for pronouns, prepositions, and core auxiliary forms;
+(2) \textit{Deletion of \textit{whom}, \textit{shall}, and \textit{should}} (\texttt{EXC\_WHOM\_SHALL});
+(3) \textit{Euphony Override of Regularity} (\texttt{EXC\_EUPHONY\_OV}), where pronunciation constraints override mechanical affixation; and
+(4) \textit{Non-Ideological A-Vocab Compounds} (\texttt{EXC\_A\_COMPOUND}).
+In Section~\ref{sec:architecture}, the productive affix operators (\texttt{++}, \texttt{+}, \texttt{\textlnot}, \texttt{\textasciitilde f}, \texttt{\textasciitilde w}) directly inform the reversible morphological stage of \texttt{newspeak-codec}.
+
+\subsection{Historical Antecedents and Post-1949 Enhancements}
+\label{sec:kg-context}
+To situate Orwell's grammar in broader linguistics, the graph links core rules to 5 \texttt{HistoricalAntecedent} nodes and 10 \texttt{Enhancement} nodes (Table~\ref{tab:kg-taxonomy}).
+Orwell drew on controlled-language and totalitarian-language precedents, including his own essay \textit{Politics and the English Language} \cite{orwell1946_politics}, Ogden's Basic English \cite{ogden1930_basic}, Esperanto's regular \texttt{mal-} antonym prefix \cite{verloren1983_esperanto}, and Nazi/Soviet syllabic contractions \cite{klemperer1947_lti,young1991_totalitarian}.
+Post-1949 entries capture both descriptive extensions (jargon, doublespeak, strategic silence, and neologism taxonomies) and empirical critiques of strong linguistic determinism.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lp{4.2cm}@{}}
+\toprule
+\textbf{Category} & \textbf{Key Frameworks \& Citations} \\
+\midrule
+Antecedents & Basic English \cite{ogden1930_basic}; Esperanto \texttt{mal-} \cite{verloren1983_esperanto}; Orwell's essay \cite{orwell1946_politics}; Nazi/Soviet contractions \cite{klemperer1947_lti,young1991_totalitarian}. \\
+\midrule
+Discourse \& & LTI philology \cite{klemperer1947_lti}; Counterlanguages \cite{young1991_totalitarian}; \\
+Pragmatics & Critical Linguistics/CDA \cite{fowler1979_1991_critical}; Jargon \cite{green1984_jargon}; \\
+(7 nodes) & Doublespeak \cite{lutz1989_doublespeak}; Unspeak \cite{poole2006_unspeak}; \\
+& Strategic silence \cite{dimitrov2019_silence}. \\
+\midrule
+Critiques \& & Determinism critique \& Mentalese \cite{chomsky1979_language,pullum1989_eskimo,pinker1994_instinct}; \\
+Translation & 7-type neologism taxonomy \cite{praditya2020_neologisms}; \\
+(3 nodes) & Cross-linguistic rule consistency \cite{translation2024_intrinsic}. \\
+\bottomrule
+\end{tabular}
+\caption{Summary taxonomy of historical antecedents and the 10 post-1949 \texttt{Enhancement} nodes in \texttt{newspeak-knowledge-graph}. Note that \cite{burgess1978_1985} is also indexed in \texttt{bibliography.bib} as literary context.}
+\label{tab:kg-taxonomy}
+\end{table}

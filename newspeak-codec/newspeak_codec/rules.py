@@ -49,7 +49,8 @@ def unescape_markers(text: str) -> str:
 _NEWSPEAK_PHRASE_RULES: List[Tuple[re.Pattern[str], str, re.Pattern[str], str]] = [
     # Doubleplus / plus intensifiers (Orwell Appendix: plus-, doubleplus-)
     (re.compile(r"\bextremely "), "++", re.compile(r"\+\+"), "extremely "),
-    (re.compile(r"\bvery "), "+", re.compile(r"\+"), "very "),
+    # `very ` stays literal before another `very `/`++`, else "very very " -> "++" would decode as "extremely ".
+    (re.compile(r"\bvery (?!very |\+\+)"), "+", re.compile(r"\+"), "very "),
     # Universal negation (Orwell Appendix: un-)
     (re.compile(r"\bnot "), "¬", re.compile(r"¬"), "not "),
     # Productive suffixes (Orwell Appendix: -ful, -wise)

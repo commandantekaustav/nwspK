@@ -1,7 +1,13 @@
 """Round-trip losslessness tests and benchmark for newspeak_codec."""
 from __future__ import annotations
 
+import sys
 import unittest
+from pathlib import Path
+
+_PKG_ROOT = str(Path(__file__).resolve().parent.parent)
+if _PKG_ROOT not in sys.path:
+    sys.path.insert(0, _PKG_ROOT)
 
 from newspeak_codec import Codebook, NewspeakCodec, get_tokenizer
 

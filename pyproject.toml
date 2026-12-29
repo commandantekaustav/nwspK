@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "newspeak-guard"
+version = "0.1.0"
+description = "Deterministic Newspeak-inspired controlled-language validator for LLM outputs"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+newspeak-guard = "newspeak_guard.__main__:main"
+newspeak-guard-export = "newspeak_guard.export_gbnf:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+newspeak_guard = ["lexicon.json", "constraints.gbnf"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests", "newspeak-codec/tests"]

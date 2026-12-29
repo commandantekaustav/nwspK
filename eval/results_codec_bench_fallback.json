@@ -1,0 +1,73 @@
+{
+  "tokenizer": "fallback-regex-v1",
+  "default_codebook": {
+    "prose": {
+      "orig_bytes": 279,
+      "comp_bytes": 211,
+      "byte_savings_pct": 24.37,
+      "orig_tokens": 101,
+      "comp_tokens": 88,
+      "token_savings_pct": 12.87,
+      "delta_macros": 0,
+      "lossless_text": true,
+      "lossless_tokens": true
+    },
+    "repetitive_system_prompt": {
+      "orig_bytes": 371,
+      "comp_bytes": 296,
+      "byte_savings_pct": 20.22,
+      "orig_tokens": 128,
+      "comp_tokens": 119,
+      "token_savings_pct": 7.03,
+      "delta_macros": 1,
+      "lossless_text": true,
+      "lossless_tokens": true
+    },
+    "eval_contexts": {
+      "orig_bytes": 790,
+      "comp_bytes": 637,
+      "byte_savings_pct": 19.37,
+      "orig_tokens": 391,
+      "comp_tokens": 385,
+      "token_savings_pct": 1.53,
+      "delta_macros": 7,
+      "lossless_text": true,
+      "lossless_tokens": true
+    }
+  },
+  "trained_codebook": {
+    "prose": {
+      "orig_bytes": 279,
+      "comp_bytes": 261,
+      "byte_savings_pct": 6.45,
+      "orig_tokens": 101,
+      "comp_tokens": 102,
+      "token_savings_pct": -0.99,
+      "delta_macros": 0,
+      "lossless_text": true,
+      "lossless_tokens": true
+    },
+    "repetitive_system_prompt": {
+      "orig_bytes": 371,
+      "comp_bytes": 237,
+      "byte_savings_pct": 36.12,
+      "orig_tokens": 128,
+      "comp_tokens": 100,
+      "token_savings_pct": 21.88,
+      "delta_macros": 1,
+      "lossless_text": true,
+      "lossless_tokens": true
+    },
+    "eval_contexts": {
+      "orig_bytes": 790,
+      "comp_bytes": 273,
+      "byte_savings_pct": 65.44,
+      "orig_tokens": 391,
+      "comp_tokens": 155,
+      "token_savings_pct": 60.36,
+      "delta_macros": 0,
+      "lossless_text": true,
+      "lossless_tokens": true
+    }
+  }
+}

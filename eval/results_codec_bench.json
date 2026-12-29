@@ -1,0 +1,73 @@
+{
+  "tokenizer": "tiktoken:cl100k_base",
+  "default_codebook": {
+    "prose": {
+      "orig_bytes": 279,
+      "comp_bytes": 211,
+      "byte_savings_pct": 24.37,
+      "orig_tokens": 54,
+      "comp_tokens": 55,
+      "token_savings_pct": -1.85,
+      "delta_macros": 0,
+      "lossless_text": true,
+      "lossless_tokens": true
+    },
+    "repetitive_system_prompt": {
+      "orig_bytes": 371,
+      "comp_bytes": 296,
+      "byte_savings_pct": 20.22,
+      "orig_tokens": 67,
+      "comp_tokens": 74,
+      "token_savings_pct": -10.45,
+      "delta_macros": 1,
+      "lossless_text": true,
+      "lossless_tokens": true
+    },
+    "eval_contexts": {
+      "orig_bytes": 790,
+      "comp_bytes": 637,
+      "byte_savings_pct": 19.37,
+      "orig_tokens": 238,
+      "comp_tokens": 284,
+      "token_savings_pct": -19.33,
+      "delta_macros": 7,
+      "lossless_text": true,
+      "lossless_tokens": true
+    }
+  },
+  "trained_codebook": {
+    "prose": {
+      "orig_bytes": 279,
+      "comp_bytes": 261,
+      "byte_savings_pct": 6.45,
+      "orig_tokens": 54,
+      "comp_tokens": 59,
+      "token_savings_pct": -9.26,
+      "delta_macros": 0,
+      "lossless_text": true,
+      "lossless_tokens": true
+    },
+    "repetitive_system_prompt": {
+      "orig_bytes": 371,
+      "comp_bytes": 237,
+      "byte_savings_pct": 36.12,
+      "orig_tokens": 67,
+      "comp_tokens": 63,
+      "token_savings_pct": 5.97,
+      "delta_macros": 1,
+      "lossless_text": true,
+      "lossless_tokens": true
+    },
+    "eval_contexts": {
+      "orig_bytes": 790,
+      "comp_bytes": 273,
+      "byte_savings_pct": 65.44,
+      "orig_tokens": 238,
+      "comp_tokens": 120,
+      "token_savings_pct": 49.58,
+      "delta_macros": 0,
+      "lossless_text": true,
+      "lossless_tokens": true
+    }
+  }
+}

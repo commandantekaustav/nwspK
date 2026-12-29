@@ -1,0 +1,26 @@
+% EVIDENCE: newspeak-knowledge-graph/citations/bibliography.bib
+George Orwell's \textit{The Principles of Newspeak} (1949) reads less like a literary footnote than a formal specification for morphological regularization and lexical pruning \cite{orwell1949_appendix,orwell1949_novel}.
+By collapsing parts of speech, enforcing uniform affixation, and eliminating near-synonyms, Orwell drew on controlled-language precedents such as Ogden's Basic English \cite{ogden1930_basic}, even as later linguists critiqued the strong linguistic-relativity premise that vocabulary reduction alone constrains thought \cite{pullum1989_eskimo,pinker1994_instinct}.
+Stripped of its dystopian premise, however, Newspeak's structural mechanisms map directly onto two practical problems in offline large language model (LLM) pipelines: deterministic prompt compaction \todo{[MISSING CITATION: prompt compression]} and grammar-constrained output verification \todo{[MISSING CITATION: grammar-constrained decoding]}.
+
+A central design distinction separates Orwellian language control from engineering utility.
+Orwell's Newspeak is intentionally lossy and ideological, erasing semantic distinctions so that unorthodox concepts cannot be expressed.
+In contrast, \textit{nwspK} operationalizes Newspeak's structural rules in two independent, deterministic subsystems (Figure~\ref{fig:arch}): a strictly bijective, lossless shorthand codec for reversible text compaction, and a closed-lexicon controlled natural language (CNL) guard that constrains LLM outputs into verifiable, source-grounded claims.
+Keeping symbolic round-trip losslessness strictly separate from semantic task accuracy avoids conflating reversible text encoding with factual faithfulness.
+
+We make three open-source contributions:
+\begin{itemize}
+% EVIDENCE: paper/metric_traceability.md
+  \item \textbf{Citation-backed lexical knowledge graph (\S\ref{sec:kg}):} \texttt{newspeak-knowledge-graph} encodes Orwell's grammar and scholarly context across 116 nodes (including 22 \texttt{Rule}, 4 \texttt{Exception}, and 10 \texttt{Enhancement} nodes), 124 edges, and 18 verified BibTeX sources.
+% EVIDENCE: paper/tables/codec_summary.md
+  \item \textbf{Offline lossless shorthand codec (\S\ref{sec:architecture}):} \texttt{newspeak-codec} implements a four-stage, CPU-only reversible pipeline (Figure~\ref{fig:arch}a) that guarantees 5/5 exact character and token-ID round-trip bijection without neural models.
+% EVIDENCE: paper/tables/guard_summary.md
+  \item \textbf{Constrained CNL guard (\S\ref{sec:architecture}, \S\ref{sec:eval}):} \texttt{newspeak\_guard} compiles a closed lexicon (30 nouns, 22 verbs, 20 modifiers, 9 entity types) into 18 GBNF rules and a bounded self-correction loop (Figure~\ref{fig:arch}b) to reject ungrounded claims.
+\end{itemize}
+
+% EVIDENCE: paper/tables/codec_summary.md
+Our empirical evaluation (\S\ref{sec:eval}) surfaces a concrete tokenization trade-off: \texttt{newspeak-codec} achieves 23.11\% byte savings across our deterministic benchmark yet incurs a 23.81\% token increase (\texttt{-23.81\%} token savings) under \texttt{tiktoken:cl100k\_base} because multi-byte Unicode sigils fragment across BPE merge boundaries.
+We frame structural compaction honestly against natural-English Shannon entropy limits rather than claiming to beat source-coding bounds.
+% EVIDENCE: paper/tables/eval_status.md
+On the 60-case stub-oracle harness, \texttt{newspeak\_guard} reduces hallucination rate from 0.411 (\texttt{prompt-only}) to 0.161 (\texttt{retry}) while lifting recall from 0.550 to 0.867 and eliminating invalid lines (0 under \texttt{validate} and \texttt{retry}).
+These guard metrics reflect deterministic stub-oracle behavior rather than live model inference; full Ollama and \texttt{llama.cpp} runs remain pending.

@@ -1,0 +1,14 @@
+Offline LLM pipelines face two distinct pressures: context-window budgets that reward compact text, and factual hallucination that demands verifiable outputs.
+We present \textit{nwspK}, a suite operationalizing Orwell's Newspeak specification into three open-source artifacts.
+First, \texttt{newspeak-knowledge-graph} formalizes Newspeak's grammar, exceptions, antecedents, and critiques with
+% EVIDENCE: paper/metric_traceability.md
+116 nodes, 124 edges, and 18 BibTeX sources.
+Second, \texttt{newspeak-codec} is a deterministic, CPU-only, lossless shorthand codec combining marker escaping, a static base-62 codebook, inline delta macros, and reversible morphological rules.
+% EVIDENCE: paper/tables/codec_summary.md
+On a five-case benchmark, it achieves 5/5 exact text and token-ID round-trip bijection and 23.11\% byte reduction, while expanding tokens by 23.81\% (\texttt{-23.81\%} savings) under \texttt{tiktoken:cl100k\_base} due to non-ASCII sigil fragmentation.
+Third, \texttt{newspeak\_guard} defines a closed-lexicon controlled natural language (CNL) with
+% EVIDENCE: paper/tables/guard_summary.md
+30 nouns, 22 verbs, and 18 GBNF rules, paired with validation and bounded self-correction.
+% EVIDENCE: paper/tables/eval_status.md
+On a 60-case stub-oracle evaluation, moving from \texttt{prompt-only} to \texttt{retry} lowers hallucination rate from 0.411 to 0.161 and raises recall from 0.550 to 0.867, with 0 invalid lines under \texttt{validate} and \texttt{retry}.
+We separate symbolic losslessness from semantic accuracy; live Ollama and \texttt{llama.cpp} runs remain pending.

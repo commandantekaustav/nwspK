@@ -16,8 +16,8 @@ from typing import Optional
 LEX_PATH = Path(__file__).with_name("lexicon.json")
 _INTENS = ("", "doubleplus", "plus")
 _SUFFIX = ("", "ful", "wise", "ed", "s")
-SRC_RE = re.compile(r"^\[(S\d+)\]$")
-ENT_RE = re.compile(r"^@([a-z]+):([a-z0-9_]+)$")
+SRC_RE = re.compile(r"^\[(S\d{1,3})\]$")  # bounded: stops digit loops in weak models
+ENT_RE = re.compile(r"^@([a-z]+):([a-z0-9_]{1,40})$")
 _BODY_RE = re.compile(r"^[a-z0-9_@: ]*$")
 
 

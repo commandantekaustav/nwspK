@@ -30,8 +30,8 @@ def build_gbnf(lex: Optional[Lexicon] = None) -> str:
         'neg ::= "un"',
         'verb ::= neg? vroot "ed"?',
         'noun ::= nroot "s"?',
-        f'ent ::= "@" etype ":" [a-z0-9_]+',
-        'src ::= "[S" [0-9]+ "]"',
+        'ent ::= "@" etype ":" [a-z0-9_]{1,40}',
+        'src ::= "[S" [0-9]{1,3} "]"',
         f"mod ::= {_alt(lex.modifiers)}",
         f"vroot ::= {_alt(lex.verbs)}",
         f"nroot ::= {_alt(lex.nouns)}",
@@ -40,7 +40,8 @@ def build_gbnf(lex: Optional[Lexicon] = None) -> str:
     return "\n".join(rules) + "\n"
 
 
-def main(argv: list) -> int:
+def main(argv: Optional[list] = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
     text = build_gbnf()
     if "--check" in argv:
         ok = OUT_PATH.exists() and OUT_PATH.read_bytes().decode("utf-8").replace("\r\n", "\n") == text
@@ -52,4 +53,4 @@ def main(argv: list) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main())

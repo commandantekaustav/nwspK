@@ -1,0 +1,15 @@
+[project]
+name = "newspeak-guard"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+newspeak_guard = ["lexicon.json", "constraints.gbnf"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

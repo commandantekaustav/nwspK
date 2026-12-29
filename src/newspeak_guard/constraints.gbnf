@@ -1,0 +1,19 @@
+# AUTO-GENERATED from lexicon.json by export_gbnf.py. Do not edit.
+root ::= line+
+line ::= (fact | nul) "\n"
+fact ::= np " " (adv " ")? verb " " np " " src
+nul ::= "unfact " src
+np ::= (adj " "){0,2} head
+head ::= noun | ent
+adj ::= intens? neg? mod "ful"
+adv ::= intens? neg? mod "wise"
+intens ::= "doubleplus" | "plus"
+neg ::= "un"
+verb ::= neg? vroot "ed"?
+noun ::= nroot "s"?
+ent ::= "@" etype ":" [a-z0-9_]+
+src ::= "[S" [0-9]+ "]"
+mod ::= ("bad" | "clear" | "false" | "fast" | "few" | "first" | "good" | "high" | "large" | "last" | "legal" | "low" | "main" | "many" | "new" | "old" | "same" | "slow" | "small" | "true")
+vroot ::= ("back" | "buy" | "cause" | "confirm" | "contain" | "cost" | "count" | "deny" | "drop" | "grow" | "hold" | "join" | "lead" | "make" | "need" | "own" | "pay" | "report" | "say" | "sell" | "show" | "win")
+nroot ::= ("claim" | "company" | "cost" | "data" | "date" | "event" | "fund" | "group" | "law" | "leader" | "member" | "name" | "number" | "owner" | "person" | "place" | "plan" | "price" | "product" | "profit" | "rate" | "record" | "result" | "size" | "source" | "system" | "team" | "thing" | "time" | "year")
+etype ::= ("date" | "doc" | "event" | "money" | "number" | "org" | "person" | "place" | "thing")

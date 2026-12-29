@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "null_token": "unfact",
+  "max_adj": 2,
+  "entity_types": ["person", "org", "place", "date", "number", "money", "doc", "event", "thing"],
+  "nouns": [
+    "person", "group", "team", "company", "place", "date", "number", "price", "size", "rate",
+    "thing", "event", "record", "claim", "result", "plan", "law", "fund", "product", "system",
+    "data", "name", "year", "time", "source", "owner", "leader", "member", "cost", "profit"
+  ],
+  "verbs": [
+    "say", "confirm", "contain", "cause", "make", "own", "hold", "report", "count", "cost",
+    "lead", "join", "buy", "need", "show", "grow", "drop", "back", "deny", "sell", "pay", "win"
+  ],
+  "modifiers": [
+    "good", "bad", "large", "small", "new", "old", "high", "low", "fast", "slow",
+    "true", "false", "main", "same", "many", "few", "first", "last", "clear", "legal"
+  ],
+  "banned": {
+    "big": "large", "huge": "large", "tiny": "small", "little": "small", "quick": "fast",
+    "rapid": "fast", "great": "good", "excellent": "good", "terrible": "bad", "awful": "bad",
+    "firm": "company", "business": "company", "corporation": "company", "boss": "leader",
+    "state": "say", "assert": "say", "allege": "say", "purchase": "buy", "acquire": "buy",
+    "and": "split into separate lines", "or": "split into separate lines",
+    "but": "split into separate lines", "because": "use cause", "if": "unfact [Sn] unless stated",
+    "maybe": "unfact [Sn]", "perhaps": "unfact [Sn]", "probably": "unfact [Sn]",
+    "is": "use a lexicon verb", "are": "use a lexicon verb", "was": "use a lexicon verb -ed",
+    "the": "drop article", "a": "drop article", "an": "drop article", "of": "drop preposition",
+    "in": "drop preposition", "to": "drop preposition", "with": "drop preposition"
+  }
+}

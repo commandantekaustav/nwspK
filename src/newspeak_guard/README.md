@@ -26,6 +26,10 @@ python -m newspeak_guard.export_gbnf [--check]              # regenerate/verify 
 ```
 Use `constraints.gbnf` with llama.cpp: `--grammar-file src/newspeak_guard/constraints.gbnf`, or Ollama's `format`/grammar-capable runner.
 
+## Current Metrics
+- **Lexicon & Grammar (`paper/tables/guard_summary.md`):** 30 nouns, 22 verbs, 20 modifiers, 9 entity types, compiled into 18 GBNF rules (`constraints.gbnf`).
+- **60-Case Stub-Oracle Eval (`paper/tables/eval_status.md`):** `prompt-only` → `retry` reduces hallucination rate from `0.411` to `0.161`, lifts recall from `0.550` to `0.867`, and yields `0` invalid lines under `validate` and `retry`. Live Ollama / `llama.cpp` runs remain pending.
+
 ## Guarantees and limits
 - Grammar and validator are cross-checked by fuzzing (`tests/test_gbnf_equivalence.py`) and against a real
   llama.cpp build (`tests/test_llamacpp_smoke.py`, auto-skips without it).

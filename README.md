@@ -14,9 +14,24 @@ nwspK/
 │   ├── graph/                     # Canonical JSON, JSON Schema, RDF/Turtle, CSV exports
 │   ├── scripts/                   # Validation, export, and CLI query utilities
 │   └── visualizer/                # Interactive HTML graph explorer
-└── newspeak-codec/                # Offline 100% lossless LLM-native shorthand codec (Python 3.12)
-    ├── newspeak_codec/            # Codec, reversible rules, trainable codebook, pluggable tokenizer, CLI
-    └── tests/                     # Round-trip losslessness unit tests
+├── newspeak-codec/                # Offline 100% lossless LLM-native shorthand codec (Python 3.12)
+│   ├── newspeak_codec/            # Codec, reversible rules, trainable codebook, pluggable tokenizer, CLI
+│   └── tests/                     # Round-trip, fuzz, CLI, codebook tests
+├── src/newspeak_guard/            # Newspeak-CNL validator: lexicon.json, grammar.py, canonicalizer.py, constraints.gbnf
+├── tests/                         # Guard tests: grammar, GBNF equivalence fuzz, llama.cpp smoke, interop, eval
+├── eval/                          # 60-case eval set + harness (stub / ollama / llama.cpp backends)
+└── docs/ROADMAP.md                # Status and next steps
+```
+
+> The codec (compress) and the guard (constrain/validate) are independent. Guard text round-trips through the codec,
+> but never feed codec-encoded text to the guard.
+
+## Tests
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q                              # guard + codec + eval (llama.cpp test skips if absent)
+python -m unittest discover -s newspeak-codec/tests
+PYTHONPATH=src python -m newspeak_guard.export_gbnf --check
 ```
 
 ## Quick Start
@@ -37,4 +52,11 @@ echo "It is important to note that in order to be very careful, do not forget." 
   | PYTHONPATH=newspeak-codec python3 -m newspeak_codec.cli encode --stats
 
 PYTHONPATH=newspeak-codec python3 -m newspeak_codec.cli legend
+```
+
+### 4. Validate LLM output with the guard
+See [src/newspeak_guard/README.md](src/newspeak_guard/README.md).
+```bash
+echo "@org:acme_corp buy @org:beta_ltd [S1]" | PYTHONPATH=src python3 -m newspeak_guard check
+PYTHONPATH=src python3 eval/run_eval.py --backend stub
 ```

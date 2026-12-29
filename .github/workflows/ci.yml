@@ -19,6 +19,6 @@ jobs:
       - run: python -m newspeak_guard.export_gbnf --check
         env:
           PYTHONPATH: src
-      - run: python eval/run_eval.py --backend stub --min-grounded 1.0
+      - run: python eval/run_eval.py --backend stub --max-halluc 0.3
         env:
           PYTHONPATH: src

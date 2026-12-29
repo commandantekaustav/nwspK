@@ -9,6 +9,8 @@ Combines:
 4. **Reversible Newspeak Morphological Rules** — `extremely ` → `++`, `very ` → `+`, `not ` → `¬`, `ful\b` → `~f`, `wise\b` → `~w`.
 5. **Pluggable Tokenizer Interface** — Supports `tiktoken`, HuggingFace `tokenizers`, and a zero-dependency offline fallback regex tokenizer.
 
+> **Empirical note (`paper/tables/codec_summary.md`):** Across the deterministic 5-case benchmark, `newspeak-codec` achieves **5/5 exact text and token-ID round-trip bijection** with **23.11% byte savings**, while incurring a **23.81% token count increase (`-23.81%` token savings)** under `tiktoken:cl100k_base` due to BPE fragmentation of multi-byte Unicode sigils.
+
 > **Note on the 90% (10:1) compression target:** Natural English prose has an information-theoretic entropy floor of ~1.0–1.5 bits/character. This codec **strictly guarantees 100% losslessness** (never silently drops tokens) and reports exact byte and token savings; hitting 90% reduction requires high repetition or a domain-trained codebook (`train` command).
 
 ## Quick Start

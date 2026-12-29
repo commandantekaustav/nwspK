@@ -6,8 +6,14 @@ Research repository investigating George Orwell's **Newspeak** (*Nineteen Eighty
 
 ```text
 nwspK/
-├── paper/                         # Research paper outline & manuscript workspace
+├── paper/                         # ARR short-paper manuscript workspace
 │   ├── README.md
+│   ├── main.tex                   # Master LaTeX file (uses acl.sty)
+│   ├── refs.bib                   # Synced from newspeak-knowledge-graph/citations/bibliography.bib
+│   ├── sections/                  # 00_abstract.tex, 01_intro.tex, 02_knowledge_graph.tex
+│   ├── tables/                    # codec_summary, guard_summary, eval_status (.tex / .md)
+│   ├── figures/                   # system_architecture.tex
+│   ├── metric_traceability.md     # Claim-to-artifact provenance
 │   └── outline.md
 ├── newspeak-knowledge-graph/      # Lexical knowledge graph (116 nodes, 124 edges, 18 citations)
 │   ├── citations/                 # Dedicated citations folder (sources.json, bibliography.bib, CITATIONS.md, rule_evidence_map.md)

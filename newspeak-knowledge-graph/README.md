@@ -5,6 +5,13 @@ A comprehensive, citation-backed **lexical knowledge graph** encoding:
 2. Historical antecedents and precursor essays (*Politics and the English Language*, Basic English, Esperanto `mal-`, Nazi/Soviet syllabic contractions).
 3. Meaningful **post-1949 enhancements, scholarly frameworks, and critiques** (Klemperer's *LTI*, Young's *counterlanguages*, Fowler/Hodge/Kress Critical Linguistics, Lutz's 4-part *Doublespeak* typology, Poole's *Unspeak*, Green's *Dictionary of Jargon*, Dimitrov's *Strategic Silence*, Chomsky/Pullum/Pinker critiques of strong determinism, Praditya's 7-type neologism taxonomy, and the 2024 cross-linguistic rule-consistency constraint).
 
+## Graph Summary
+
+- **116 nodes** across 10 types: `Lexeme` (32), `Rule` (22), `Affix` (16), `DeletedConcept` (12), `Enhancement` (10), `IdeologicalPrinciple` (6), `VocabularyClass` (5), `HistoricalAntecedent` (5), `Exception` (4), `SourceLayer` (4).
+- **124 directed edges** across 15 relation types (`EXAMPLE_OF`: 34, `USES_AFFIX`: 19, `ELIMINATES`: 13, `GOVERNED_BY`: 12, `APPLIES_TO`: 12, `DERIVES_FROM`: 8, `ENHANCES`: 7, etc.).
+- **4 provenance layers:** *Orwell Appendix (1949)* (86), *Orwell Novel (1949)* (12), *Orwell Antecedents & Essays* (6), *Later Enhancements & Scholarship* (12).
+- **18/18 verified BibTeX sources** (100% citation coverage).
+
 ## Directory Structure
 
 ```text
@@ -14,7 +21,8 @@ newspeak-knowledge-graph/
 │   ├── CITATIONS.md               # Annotated bibliography by source tier
 │   ├── bibliography.bib           # Standard BibTeX database
 │   ├── sources.json               # Machine-readable citation registry referenced by graph
-│   └── rule_evidence_map.md       # Generated traceability matrix (Rule/Enhancement -> Citations)
+│   ├── rule_evidence_map.md       # Generated traceability matrix (Rule/Enhancement -> Citations)
+│   └── claim_to_citation_table.md # Claim-to-citation audit table
 ├── graph/
 │   ├── schema.json                # JSON Schema for nodes, edges, and required citations
 │   ├── newspeak_graph.json        # Canonical property graph

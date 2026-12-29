@@ -1,0 +1,26 @@
+\documentclass[11pt]{article}
+% Switch [review] to [preprint] for Zenodo/OSF DOI release, or [final] for camera-ready
+\usepackage[review]{acl}
+\usepackage{times} \usepackage{latexsym} \usepackage[T1]{fontenc} \usepackage[utf8]{inputenc} \usepackage{microtype} \usepackage{inconsolata} \usepackage{booktabs} \usepackage{graphicx} \usepackage{amsmath} \usepackage{xcolor} \usepackage{tikz} \usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+\newcommand{\todo}[1]{\textcolor{red}{#1}}
+\title{\(\textit{nwspK}:\) Formalizing Orwellian Newspeak as a Lexical Knowledge Graph,\\ Lossless Shorthand Codec, and Constrained Decoding Guard for LLM Pipelines}
+\author{Kaustav Basu \\ Independent Researcher \( \texttt{kaustavcodes@gmail.com}\) }
+\begin{document} \maketitle
+\begin{abstract} \input{sections/00_abstract} \end{abstract}
+\section{Introduction} \label{sec:intro} \input{sections/01_intro}
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/system_architecture}}
+\caption{Architecture of \textit{nwspK}, comprising two independent subsystems: (a) the deterministic, lossless \texttt{newspeak-codec} round-trip pipeline and (b) the \texttt{newspeak\_guard} controlled natural language (CNL) and GBNF constrained-decoding pipeline.}
+\label{fig:arch}
+\end{figure*}
+\section{Formalizing Newspeak: Lexical Knowledge Graph} \label{sec:kg} \input{sections/02_knowledge_graph}
+\section{Lossless Codec and Constrained Decoding Architecture} \label{sec:architecture} \input{sections/03_architecture}
+\section{Empirical Evaluation and Tokenization Trade-offs} \label{sec:eval} \input{sections/04_evaluation}
+\section{Conclusion} \label{sec:conclusion} \input{sections/05_conclusion}
+% ARR Mandatory Uncounted Section (does not count toward the 4-page limit)
+\section*{Limitations}
+\input{sections/06_limitations}
+% Bibliography (uncounted; synced from newspeak-knowledge-graph/citations/bibliography.bib)
+\bibliography{refs}
+\end{document}

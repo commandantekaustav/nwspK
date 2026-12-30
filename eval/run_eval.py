@@ -4,7 +4,7 @@
   python eval/run_eval.py --backend ollama --model llama3.2
   python eval/run_eval.py --backend llamacpp --exe .tools/llama/llama-completion.exe --model-file m.gguf  # adds gbnf
 
-Conditions: prompt-only (no validation) | validate (reject -> unfact) | retry (self-correct) | gbnf (llamacpp only).
+Conditions: prompt-only (no validation) | validate (reject -> unfact) | retry (self-correct) | gbnf | gbnf+validate | gbnf+retry (llamacpp).
 `stub` is a deterministic oracle with injected faults: it tests the pipeline, NOT any real model.
 """
 from __future__ import annotations
@@ -82,7 +82,7 @@ def ollama_backend(url, model):
     return gen
 
 
-def llamacpp_backend(exe, model, grammar=False, chatml=True, n_predict=120):
+def llamacpp_backend(exe, model, grammar=False, chatml=True, n_predict=120, n_gpu_layers=None):
     """Run llama.cpp's llama-completion per call (no network). grammar=True applies constraints.gbnf."""
     import subprocess
     import tempfile
@@ -95,6 +95,8 @@ def llamacpp_backend(exe, model, grammar=False, chatml=True, n_predict=120):
             f.write(prompt)
         cmd = [str(exe), "-m", str(model), "-f", f.name, "-n", str(n_predict), "--temp", "0", "-s", "1",
                "--no-display-prompt", "-c", "4096", "-no-cnv"]
+        if n_gpu_layers is not None:
+            cmd += ["-ngl", str(n_gpu_layers)]
         if grammar:
             cmd += ["--grammar-file", str(OUT_PATH)]
         try:
@@ -129,7 +131,7 @@ def run_case(case, gen, condition):
             elif not s.null:
                 claims.append(s.text)
         return list(dict.fromkeys(claims)), 1, bad == 0, bad
-    attempts = 3 if condition == "retry" else 1
+    attempts = 3 if condition in ("retry", "gbnf+retry") else 1
     first_ok = None
     for a in range(attempts):
         out = gen(system, user, case, a)
@@ -182,8 +184,10 @@ def main(argv=None) -> int:
     ap.add_argument("--model", default="llama3.2", help="ollama model name")
     ap.add_argument("--model-file", default=str(ROOT / ".tools/qwen2.5-0.5b-q4.gguf"), help="GGUF for llamacpp")
     ap.add_argument("--exe", default=str(ROOT / ".tools/llama/llama-completion.exe"))
+    ap.add_argument("--n-gpu-layers", type=int, default=None, help="optional -ngl layers for llamacpp")
     ap.add_argument("--no-chatml", action="store_true")
     ap.add_argument("--url", default=None)
+    ap.add_argument("--conditions", nargs="+", default=None, help="optional subset of conditions to run")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--json", help="write results here")
     ap.add_argument("--max-halluc", type=float, default=None, help="fail if retry hallucination_rate exceeds")
@@ -191,8 +195,16 @@ def main(argv=None) -> int:
     cases = [json.loads(l) for l in CASES.read_text(encoding="utf-8").splitlines() if l.strip()]
     if a.limit:
         cases = cases[: a.limit]
-    conds = {"stub": ["prompt-only", "validate", "retry"], "ollama": ["prompt-only", "validate", "retry"],
-             "llamacpp": ["prompt-only", "validate", "retry", "gbnf"]}[a.backend]
+    default_conds = {
+        "stub": ["prompt-only", "validate", "retry"],
+        "ollama": ["prompt-only", "validate", "retry"],
+        "llamacpp": ["prompt-only", "validate", "retry", "gbnf", "gbnf+validate", "gbnf+retry"],
+    }[a.backend]
+    valid_conds = {"prompt-only", "validate", "retry", "gbnf", "gbnf+validate", "gbnf+retry"}
+    conds = a.conditions if a.conditions else default_conds
+    bad_conds = [c for c in conds if c not in valid_conds]
+    if bad_conds:
+        ap.error(f"unknown condition(s): {', '.join(bad_conds)}")
     results = {}
     for cond in conds:
         if a.backend == "stub":
@@ -200,7 +212,10 @@ def main(argv=None) -> int:
         elif a.backend == "ollama":
             gen = ollama_backend(a.url or "http://127.0.0.1:11434", a.model)
         else:
-            gen = llamacpp_backend(a.exe, a.model_file, grammar=(cond == "gbnf"), chatml=not a.no_chatml)
+            gen = llamacpp_backend(
+                a.exe, a.model_file, grammar=cond.startswith("gbnf"), chatml=not a.no_chatml,
+                n_gpu_layers=a.n_gpu_layers,
+            )
         results[cond] = score(cases, gen, cond)
     keys = list(next(iter(results.values())))
     print(f"backend={a.backend} cases={len(cases)}")
@@ -209,7 +224,7 @@ def main(argv=None) -> int:
         print(f"{k:28}" + "".join(f"{results[c][k]:>14}" for c in results))
     if a.json:
         Path(a.json).write_text(json.dumps(results, indent=2), encoding="utf-8")
-    if a.max_halluc is not None and results["retry"]["hallucination_rate"] > a.max_halluc:
+    if a.max_halluc is not None and "retry" in results and results["retry"]["hallucination_rate"] > a.max_halluc:
         print("FAIL: retry hallucination_rate above threshold")
         return 1
     return 0

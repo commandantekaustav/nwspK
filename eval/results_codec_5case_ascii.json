@@ -1,0 +1,79 @@
+{
+  "tokenizer": "tiktoken:cl100k_base",
+  "sigil_mode": "ascii",
+  "codebook": "Codebook.default(prefix='@')",
+  "delta_macros": true,
+  "cases": [
+    {
+      "name": "morph_rules",
+      "orig_bytes": 63,
+      "comp_bytes": 44,
+      "byte_savings_pct": 30.16,
+      "orig_tokens": 12,
+      "comp_tokens": 18,
+      "token_savings_pct": -50.0,
+      "delta_macros_added": 0,
+      "exact_text_match": true,
+      "exact_token_match": true
+    },
+    {
+      "name": "static_codebook",
+      "orig_bytes": 158,
+      "comp_bytes": 111,
+      "byte_savings_pct": 29.75,
+      "orig_tokens": 38,
+      "comp_tokens": 34,
+      "token_savings_pct": 10.53,
+      "delta_macros_added": 0,
+      "exact_text_match": true,
+      "exact_token_match": true
+    },
+    {
+      "name": "delta_macros",
+      "orig_bytes": 181,
+      "comp_bytes": 125,
+      "byte_savings_pct": 30.94,
+      "orig_tokens": 31,
+      "comp_tokens": 43,
+      "token_savings_pct": -38.71,
+      "delta_macros_added": 2,
+      "exact_text_match": true,
+      "exact_token_match": true
+    },
+    {
+      "name": "escape_safety",
+      "orig_bytes": 78,
+      "comp_bytes": 73,
+      "byte_savings_pct": 6.41,
+      "orig_tokens": 20,
+      "comp_tokens": 25,
+      "token_savings_pct": -25.0,
+      "delta_macros_added": 0,
+      "exact_text_match": true,
+      "exact_token_match": true
+    },
+    {
+      "name": "mixed_prose",
+      "orig_bytes": 234,
+      "comp_bytes": 168,
+      "byte_savings_pct": 28.21,
+      "orig_tokens": 46,
+      "comp_tokens": 51,
+      "token_savings_pct": -10.87,
+      "delta_macros_added": 1,
+      "exact_text_match": true,
+      "exact_token_match": true
+    }
+  ],
+  "totals": {
+    "n_cases": 5,
+    "orig_bytes": 714,
+    "comp_bytes": 521,
+    "byte_savings_pct": 27.03,
+    "orig_tokens": 147,
+    "comp_tokens": 171,
+    "token_savings_pct": -16.33,
+    "exact_text_pass": 5,
+    "exact_token_pass": 5
+  }
+}

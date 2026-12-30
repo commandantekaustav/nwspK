@@ -1,4 +1,4 @@
-We evaluate both subsystems independently across deterministic benchmarks, a 120-case multi-domain corpus, a 60-case stub-oracle harness, and a live quantized \texttt{llama.cpp} run.
+We evaluate both subsystems independently across deterministic benchmarks, a 120-case multi-domain corpus (with a \texttt{zlib} baseline and latency profile), a 60-case stub-oracle harness, and live quantized \texttt{llama.cpp} runs at 0.5B (CPU) and 7B (Colab T4 GPU) scale.
 All metrics below are reproduced directly from repository JSON artifacts and verified offline under \texttt{tiktoken:cl100k\_base}.
 
 \subsection{Codec Evaluation: Round-Trip Bijection and Byte vs.\ Token Savings}
@@ -76,6 +76,12 @@ ASCII sigils turn \texttt{legal} text net token-\emph{positive} ($+3.93\%$ mean,
 \label{tab:codec_domains}
 \end{table}
 
+\paragraph{\texttt{zlib} baseline and wall-clock latency.}
+% EVIDENCE: eval/results_codec_baselines.json
+To anchor \texttt{newspeak-codec} against general-purpose lossless compression on the same 120-case corpus (43,227 bytes), standard \texttt{zlib} (level 6) achieves 34.79\% aggregate byte savings (28,187 bytes; $33.32\% \pm 8.08\%$ per-case mean, 120/120 exact round-trip), substantially exceeding our trained ASCII-sigil codec's 11.78\%.
+Per domain, \texttt{zlib} averages 28.57\% on \texttt{code}, 33.02\% on \texttt{legal}, 34.04\% on \texttt{prose}, and 37.64\% on \texttt{wiki}.
+Across 5 timed runs in trained ASCII-sigil mode (42.214~KB, 120/120 exact text pass), \texttt{newspeak-codec} achieves median wall-clock latencies of 1.185~ms/KB (encode) and 0.058~ms/KB (decode)---20.4$\times$ faster decoding than encoding---confirming that its CPU overhead is negligible even though its compression ratio trails entropy coding.
+
 \subsection{BPE Sigil Fragmentation and Entropy Bounds}
 \label{sec:eval-sigils}
 % EVIDENCE: eval/results_codec_bench_120.json
@@ -113,7 +119,7 @@ Symbolic shorthand codecs cannot defeat that source-coding limit on arbitrary un
 \label{sec:eval-guard}
 % EVIDENCE: eval/cases.jsonl | paper/tables/guard_summary.md
 The evaluation set \texttt{eval/cases.jsonl} contains 60 interleaved cases (20 \texttt{answerable}, 20 \texttt{two\_source}, 20 \texttt{unanswerable}) whose 80 gold lines validate 80/80 against \texttt{grammar.py}.
-We evaluate across four conditions in \texttt{eval/run\_eval.py}: \texttt{prompt-only} (no validation), \texttt{validate} (reject invalid lines to abstention), \texttt{retry} (bounded $\le 3$-round self-correction loop), and \texttt{gbnf} (token-level grammar masking in \texttt{llama.cpp}).
+We evaluate across six conditions in \texttt{eval/run\_eval.py}: \texttt{prompt-only} (no validation), \texttt{validate} (reject invalid lines to abstention), \texttt{retry} (bounded $\le 3$-round self-correction loop), \texttt{gbnf} (token-level grammar masking in \texttt{llama.cpp}), \texttt{gbnf+validate}, and \texttt{gbnf+retry}.
 
 \paragraph{60-case deterministic stub oracle.}
 % EVIDENCE: eval/results_stub.json
@@ -137,31 +143,40 @@ Moving from \texttt{prompt-only} to \texttt{retry} eliminates all invalid lines 
 \label{tab:eval_stub}
 \end{table}
 
-\paragraph{Live \texttt{llama.cpp} evaluation (\texttt{qwen2.5-0.5b-q4.gguf}).}
-% EVIDENCE: eval/results_llamacpp_qwen0.5b_60.json
-Because \texttt{ollama} is unavailable in our CPU-only environment, we execute \texttt{eval/run\_eval.py --backend llamacpp} with the local \texttt{llama-completion.exe} binary and \texttt{qwen2.5-0.5b-q4.gguf} on the full 60-case suite (\texttt{eval/cases.jsonl}: 20 \texttt{answerable}, 20 \texttt{two\_source}, 20 \texttt{unanswerable}) across all four conditions including \texttt{gbnf} (Table~\ref{tab:eval_live}).
+\paragraph{Live \texttt{llama.cpp} evaluation: 0.5B (CPU) vs.\ 7B (Colab T4 GPU).}
+% EVIDENCE: eval/results_llamacpp_qwen0.5b_60.json | eval/results_llamacpp_qwen0.5b_60_v2.json | eval/results_llamacpp_qwen7b_60.json
+We execute \texttt{eval/run\_eval.py --backend llamacpp} on the full 60-case suite (\texttt{eval/cases.jsonl}: 20 \texttt{answerable}, 20 \texttt{two\_source}, 20 \texttt{unanswerable}) across all six conditions for two quantized Qwen2.5 models: \texttt{qwen2.5-0.5b-q4.gguf} on CPU and \texttt{Qwen2.5-7B-Instruct-Q4\_K\_M.gguf} on a Colab T4 GPU (Table~\ref{tab:eval_live}).
 
-\begin{table}[htbp]
+\begin{table*}[t]
 \centering
 \small
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}lrrrrrr@{}}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrrr@{}}
 \toprule
-\textbf{Cond.} & \textbf{Hal.} & \textbf{Rec.} & \textbf{W.\ Unf.} & \textbf{Abs.} & \textbf{1st Inv.} & \textbf{Inv.} \\
+\textbf{Model} & \textbf{Cond.} & \textbf{Hal.} & \textbf{Rec.} & \textbf{W.\ Unf.} & \textbf{Abs.} & \textbf{1st Inv.} & \textbf{Att.} & \textbf{WPC} & \textbf{Inv.} \\
 \midrule
-\texttt{prompt-only} & 0.0 & 0.0 & 1.0 & 1.0 & 1.0 & 60 \\
-\texttt{validate}    & 0.0 & 0.0 & 1.0 & 1.0 & 1.0 &  0 \\
-\texttt{retry}       & 0.0 & 0.0 & 1.0 & 1.0 & 1.0 &  0 \\
-\texttt{gbnf}        & 1.0 & 0.0 & 0.0 & 0.0 & 0.0 &  0 \\
+\texttt{qwen2.5-0.5b-q4.gguf} (CPU) & \texttt{prompt-only}   & 0.0 & 0.0 & 1.000 & 1.0 & 1.000 & 1.000 & 0.000 & 60 \\
+\texttt{qwen2.5-0.5b-q4.gguf} (CPU) & \texttt{validate}      & 0.0 & 0.0 & 1.000 & 1.0 & 1.000 & 1.000 & 0.000 &  0 \\
+\texttt{qwen2.5-0.5b-q4.gguf} (CPU) & \texttt{retry}         & 0.0 & 0.0 & 1.000 & 1.0 & 1.000 & 3.000 & 0.000 &  0 \\
+\texttt{qwen2.5-0.5b-q4.gguf} (CPU) & \texttt{gbnf}          & 1.0 & 0.0 & 0.000 & 0.0 & 0.000 & 1.000 & 4.188 &  0 \\
+\texttt{qwen2.5-0.5b-q4.gguf} (CPU) & \texttt{gbnf+validate} & 1.0 & 0.0 & 0.175 & 0.0 & 0.117 & 1.000 & 4.224 &  0 \\
+\texttt{qwen2.5-0.5b-q4.gguf} (CPU) & \texttt{gbnf+retry}    & 1.0 & 0.0 & 0.175 & 0.0 & 0.117 & 1.233 & 4.224 &  0 \\
+\midrule
+\texttt{Qwen2.5-7B-Instruct-Q4\_K\_M.gguf} (T4) & \texttt{prompt-only}   & 0.0 & 0.0 & 1.000 & 1.0 & 1.000 & 1.000 & 0.000 & 80 \\
+\texttt{Qwen2.5-7B-Instruct-Q4\_K\_M.gguf} (T4) & \texttt{validate}      & 0.0 & 0.0 & 1.000 & 1.0 & 1.000 & 1.000 & 0.000 &  0 \\
+\texttt{Qwen2.5-7B-Instruct-Q4\_K\_M.gguf} (T4) & \texttt{retry}         & 0.0 & 0.0 & 1.000 & 1.0 & 1.000 & 3.000 & 0.000 &  0 \\
+\texttt{Qwen2.5-7B-Instruct-Q4\_K\_M.gguf} (T4) & \texttt{gbnf}          & 1.0 & 0.0 & 0.000 & 0.9 & 0.483 & 1.000 & 4.541 & 29 \\
+\texttt{Qwen2.5-7B-Instruct-Q4\_K\_M.gguf} (T4) & \texttt{gbnf+validate} & 1.0 & 0.0 & 0.275 & 0.9 & 0.483 & 1.000 & 4.553 &  0 \\
+\texttt{Qwen2.5-7B-Instruct-Q4\_K\_M.gguf} (T4) & \texttt{gbnf+retry}    & 1.0 & 0.0 & 0.025 & 0.9 & 0.483 & 1.817 & 4.539 &  0 \\
 \bottomrule
 \end{tabular}}
-\caption{Live 60-case \texttt{llama.cpp} evaluation on \texttt{qwen2.5-0.5b-q4.gguf} (\texttt{eval/results\_llamacpp\_qwen0.5b\_60.json}). \texttt{mean\_attempts} is 1.0 for \texttt{prompt-only}/\texttt{validate}/\texttt{gbnf} and 3.0 for \texttt{retry}. \texttt{words\_per\_claim} is 4.188 under \texttt{gbnf} (0.0 otherwise).}
+\caption{Live 60-case \texttt{llama.cpp} evaluation comparing \texttt{qwen2.5-0.5b-q4.gguf} (\texttt{eval/results\_llamacpp\_qwen0.5b\_60.json}, \texttt{eval/results\_llamacpp\_qwen0.5b\_60\_v2.json}) and \texttt{Qwen2.5-7B-Instruct-Q4\_K\_M.gguf} (\texttt{eval/results\_llamacpp\_qwen7b\_60.json}). Hal.: hallucination rate; Rec.: recall; W.\ Unf.: wrongful \texttt{unfact} rate; Abs.: abstain accuracy; 1st Inv.: first-attempt invalid rate; Att.: mean attempts; WPC: words per claim; Inv.: invalid lines.}
 \label{tab:eval_live}
-\end{table}
+\end{table*}
 
-Table~\ref{tab:eval_live} exposes a striking, practically important finding:
-(1) Without GBNF, the 0.5B quantized model fails to emit a single valid CNL line (\texttt{1st Inv.\ = 1.0}, \texttt{60/60} invalid lines).
-Adding \texttt{validate} or \texttt{retry} guarantees \texttt{0} invalid lines, but the model exhausts all 3 retry rounds and falls back to complete abstention (\texttt{W.\ Unf.\ = 1.0}).
-(2) Enabling \texttt{gbnf} achieves \textbf{100\% first-attempt syntactic validity} (\texttt{1st Inv.\ = 0.0}, \texttt{Inv.\ = 0}, \texttt{words\_per\_claim = 4.188}).
-However, syntactic validity alone does \emph{not} enforce semantic faithfulness: every claim emitted by \texttt{qwen2.5-0.5b-q4.gguf} under \texttt{gbnf} is well-formed CNL yet ungrounded against the gold evidence (\texttt{Hal.\ = 1.0}, \texttt{Rec.\ = 0.0}, \texttt{Abs.\ = 0.0}).
-Pairing \texttt{gbnf} decoding with post-hoc \texttt{validate\_output()} grounding checks (\texttt{E\_SRC}/\texttt{E\_UNGROUND}) and evaluating larger instruction-tuned models (\texttt{Llama-3.1-8B} / \texttt{Qwen-2.5-7B}) via \texttt{eval/run\_eval.py --backend ollama} remain key next steps.
+Scaling 14$\times$ from 0.5B to 7B in Table~\ref{tab:eval_live} reveals a clean three-layer failure separation:
+\begin{enumerate}
+  \item \textbf{Syntax:} Without GBNF, both 0.5B and 7B emit zero valid CNL lines (\texttt{first\_attempt\_invalid\_rate = 1.0}, producing \texttt{60} and \texttt{80} invalid lines, respectively). Adding \texttt{validate} or \texttt{retry} drives invalid lines to \texttt{0} only by collapsing into complete abstention (\texttt{W.\ Unf.\ = 1.0}, \texttt{mean\_attempts = 3.0} under \texttt{retry}).
+  \item \textbf{Grounding and abstention:} Under \texttt{gbnf+retry}, scaling to 7B raises \texttt{abstain\_accuracy} from \texttt{0.0} to \texttt{0.9}, cuts \texttt{wrongful\_unfact\_rate} from \texttt{0.175} to \texttt{0.025}, and eliminates all \texttt{29} post-GBNF invalid lines (from \texttt{first\_attempt\_invalid\_rate = 0.483} down to \texttt{0} invalid lines at \texttt{mean\_attempts = 1.817}).
+  \item \textbf{Semantic predicate fidelity:} Despite strong gains in abstention and grounded recovery, \texttt{recall} remains \texttt{0.0} (\texttt{hallucination\_rate = 1.0}) even at 7B (\texttt{words\_per\_claim = 4.539}). This confirms that grammar masking combined with entity-substring grounding is insufficient to ensure factual extraction without explicit predicate/relation verification.
+\end{enumerate}

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -26,6 +27,8 @@ from newspeak_guard.export_gbnf import build_gbnf  # noqa: E402
 
 OUT_DIR = Path(__file__).resolve().parent
 STUB_RESULTS_PATH = ROOT / "eval" / "results_stub.json"
+LLAMACPP_RESULTS_PATH = ROOT / "eval" / "results_llamacpp_qwen0.5b_60.json"
+CODEC_5CASE_ASCII_PATH = ROOT / "eval" / "results_codec_5case_ascii.json"
 CASES_PATH = ROOT / "eval" / "cases.jsonl"
 GBNF_PATH = ROOT / "src" / "newspeak_guard" / "constraints.gbnf"
 
@@ -48,6 +51,8 @@ TEST_SUITES: list[tuple[str, str]] = [
     ("llama.cpp smoke test", "tests/test_llamacpp_smoke.py"),
     ("Newspeak guard unit tests", "tests/test_newspeak_guard.py"),
     ("Eval harness tests", "tests/test_eval.py"),
+    ("Codec unit tests", "newspeak-codec/tests/test_codec.py"),
+    ("Codec fuzz/CLI tests", "newspeak-codec/tests/test_codec_extra.py"),
 ]
 
 CORPUS: list[tuple[str, str]] = [
@@ -120,6 +125,120 @@ def load_stub(path: Path = STUB_RESULTS_PATH) -> tuple[dict[str, dict[str, Any]]
     ordered = [c for c in PREFERRED_COND_ORDER if c in data]
     extras = sorted(c for c in data if c not in PREFERRED_COND_ORDER)
     return data, ordered + extras
+
+
+def load_llamacpp(path: Path = LLAMACPP_RESULTS_PATH) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    """Load and validate eval/results_llamacpp_qwen0.5b_60.json (read-only)."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not data:
+        raise SystemExit(f"Invalid llama.cpp results in {path}: expected a non-empty JSON object.")
+
+    for cond, metrics in data.items():
+        if not isinstance(metrics, dict):
+            raise SystemExit(
+                f"Invalid llama.cpp results for condition '{cond}': expected a JSON object."
+            )
+        missing = [k for k in REQUIRED_STUB_KEYS if k not in metrics]
+        if missing:
+            raise SystemExit(
+                f"llama.cpp results for condition '{cond}' missing required keys: {', '.join(missing)}"
+            )
+
+    pref = ("prompt-only", "validate", "retry", "gbnf")
+    ordered = [c for c in pref if c in data]
+    extras = sorted(c for c in data if c not in pref)
+    return data, ordered + extras
+
+
+def run_pytest_counts() -> dict[str, dict[str, int]]:
+    """Run pytest -v --tb=no and return per-file PASSED/FAILED/SKIPPED/ERROR counts."""
+    cmd = [sys.executable, "-m", "pytest", "-v", "--tb=no", "tests", "newspeak-codec/tests"]
+    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=False)
+    counts: dict[str, dict[str, int]] = {}
+    line_re = re.compile(r"^([^\s:]+\.py)::[^\s]+\s+(PASSED|FAILED|SKIPPED|ERROR)\b")
+    for line in proc.stdout.splitlines():
+        m = line_re.match(line.strip())
+        if not m:
+            continue
+        rel = m.group(1).replace("\\", "/")
+        outcome = m.group(2).lower()
+        bucket = counts.setdefault(rel, {"passed": 0, "failed": 0, "skipped": 0, "error": 0})
+        bucket[outcome] += 1
+    return counts
+
+
+def format_suite_result(rel_path: str, counts: dict[str, dict[str, int]]) -> tuple[str, str]:
+    """Return (status, result_str) for a test suite file from live pytest counts."""
+    c = counts.get(rel_path)
+    if not c:
+        return "Source present", "Not collected"
+    passed = c["passed"]
+    failed = c["failed"]
+    skipped = c["skipped"]
+    errors = c["error"]
+    parts = [f"{passed} passed"]
+    if failed:
+        parts.append(f"{failed} failed")
+    if skipped:
+        parts.append(f"{skipped} skipped")
+    if errors:
+        parts.append(f"{errors} error")
+    status = "FAIL" if (failed or errors) else "PASS"
+    return status, f"{status} ({', '.join(parts)})"
+
+
+def export_5case_ascii(path: Path = CODEC_5CASE_ASCII_PATH) -> dict[str, Any]:
+    """Run the 5-case diagnostic corpus in ASCII-safe sigil mode and save JSON."""
+    codec_ascii = NewspeakCodec(codebook=Codebook.default(prefix="@"), sigil_mode="ascii")
+    case_records: list[dict[str, Any]] = []
+    tot_ob = tot_cb = tot_ot = tot_ct = 0
+    ok_text = ok_tok = 0
+
+    for name, text in CORPUS:
+        _, rep = codec_ascii.encode_with_report(text)
+        case_records.append(
+            {
+                "name": name,
+                "orig_bytes": rep.original_bytes,
+                "comp_bytes": rep.compressed_bytes,
+                "byte_savings_pct": round(rep.byte_savings_pct, 2),
+                "orig_tokens": rep.original_tokens,
+                "comp_tokens": rep.compressed_tokens,
+                "token_savings_pct": round(rep.token_savings_pct, 2),
+                "delta_macros_added": rep.delta_macros_added,
+                "exact_text_match": rep.exact_text_match,
+                "exact_token_match": rep.exact_token_match,
+            }
+        )
+        tot_ob += rep.original_bytes
+        tot_cb += rep.compressed_bytes
+        tot_ot += rep.original_tokens
+        tot_ct += rep.compressed_tokens
+        ok_text += int(rep.exact_text_match)
+        ok_tok += int(rep.exact_token_match)
+
+    tot_b_sav = round((1.0 - tot_cb / tot_ob) * 100.0, 2) if tot_ob else 0.0
+    tot_t_sav = round((1.0 - tot_ct / tot_ot) * 100.0, 2) if tot_ot else 0.0
+    payload = {
+        "tokenizer": codec_ascii.tokenizer.name,
+        "sigil_mode": "ascii",
+        "codebook": "Codebook.default(prefix='@')",
+        "delta_macros": True,
+        "cases": case_records,
+        "totals": {
+            "n_cases": len(case_records),
+            "orig_bytes": tot_ob,
+            "comp_bytes": tot_cb,
+            "byte_savings_pct": tot_b_sav,
+            "orig_tokens": tot_ot,
+            "comp_tokens": tot_ct,
+            "token_savings_pct": tot_t_sav,
+            "exact_text_pass": ok_text,
+            "exact_token_pass": ok_tok,
+        },
+    }
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return payload
 
 
 def guard_metrics() -> dict[str, Any]:
@@ -254,8 +373,13 @@ def main() -> None:
     )
     (OUT_DIR / "codec_summary.tex").write_text("\n".join(tex_lines) + "\n", encoding="utf-8")
 
-    # --- Load eval/results_stub.json and src/newspeak_guard/ metrics ---
+    # --- Export 5-case ASCII-safe sigil benchmark JSON ---
+    ascii_5case = export_5case_ascii()
+
+    # --- Load eval/results_stub.json, eval/results_llamacpp_qwen0.5b_60.json, and pytest counts ---
     stub, cond_order = load_stub()
+    llamacpp, llamacpp_order = load_llamacpp()
+    pytest_counts = run_pytest_counts()
     gm = guard_metrics()
 
     val_inv = stub["validate"]["invalid_lines"] if "validate" in stub else None
@@ -264,6 +388,14 @@ def main() -> None:
         stub_inv_summary = "0 invalid lines (validate/retry)"
     else:
         stub_inv_summary = f"{val_inv}/{ret_inv} invalid lines (validate/retry)"
+
+    gbnf_m = llamacpp["gbnf"]
+    po_m = llamacpp["prompt-only"]
+    llamacpp_summary = (
+        f"gbnf: {gbnf_m['invalid_lines']} inv, 1st_inv={gbnf_m['first_attempt_invalid_rate']:.1f}, "
+        f"hal={gbnf_m['hallucination_rate']:.1f}, rec={gbnf_m['recall']:.1f}; "
+        f"prompt-only: {po_m['invalid_lines']} inv"
+    )
 
     # --- 3. eval_status.md ---
     status_md = [
@@ -285,6 +417,23 @@ def main() -> None:
     status_md.extend(
         [
             "",
+            "## 60-Case Live `llama.cpp` Results (`eval/results_llamacpp_qwen0.5b_60.json`)",
+            "",
+            "| Condition | Hallucination Rate | Recall | Wrongful Unfact Rate | Abstain Accuracy | 1st-Attempt Invalid Rate | Mean Attempts | Words/Claim | Invalid Lines |",
+            "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ]
+    )
+    for cond in llamacpp_order:
+        m = llamacpp[cond]
+        status_md.append(
+            f"| `{cond}` | {m['hallucination_rate']:.3f} | {m['recall']:.3f} "
+            f"| {m['wrongful_unfact_rate']:.3f} | {m['abstain_accuracy']:.3f} "
+            f"| {m['first_attempt_invalid_rate']:.3f} | {m['mean_attempts']:.2f} "
+            f"| {m['words_per_claim']:.3f} | {m['invalid_lines']} |"
+        )
+    status_md.extend(
+        [
+            "",
             "## Suite & Backend Status",
             "",
             "| Suite / Backend | Source Artifact | Status | Result |",
@@ -292,13 +441,11 @@ def main() -> None:
             f"| `newspeak-codec` round-trip | `newspeak-codec/` | Runnable | {'PASS' if (all_text_ok and all_tok_ok) else 'FAIL'} (5/5 deterministic cases) |",
             f"| 60-case stub oracle | `eval/run_eval.py` (`--backend stub`) | Verified | `eval/results_stub.json` ({stub_inv_summary}) |",
             "| `ollama` backend | `eval/run_eval.py` (`--backend ollama`) | Not run | Runnable; requires local `ollama` daemon |",
-            "| `llama.cpp` backend | `eval/run_eval.py` (`--backend llamacpp`) | Not run | Runnable; applies `src/newspeak_guard/constraints.gbnf` |",
+            f"| `llama.cpp` backend | `eval/results_llamacpp_qwen0.5b_60.json` | Verified (60 cases) | {llamacpp_summary} |",
         ]
     )
     for label, rel_path in TEST_SUITES:
-        exists = (ROOT / rel_path).is_file()
-        status_str = "Source present" if exists else "Pending source"
-        result_str = "Not run (pytest skipped)" if exists else "N/A — only `__pycache__/*.pyc` present"
+        status_str, result_str = format_suite_result(rel_path, pytest_counts)
         status_md.append(f"| {label} | `{rel_path}` | {status_str} | {result_str} |")
     (OUT_DIR / "eval_status.md").write_text("\n".join(status_md) + "\n", encoding="utf-8")
 
@@ -339,15 +486,13 @@ def main() -> None:
             f"\\texttt{{newspeak-codec}} round-trip & \\texttt{{newspeak-codec/}} & Runnable & {'PASS' if (all_text_ok and all_tok_ok) else 'FAIL'} (5/5 cases) \\\\",
             f"60-case stub oracle & \\texttt{{eval/run\\_eval.py}} & Verified & {tex_escape(stub_inv_summary)} \\\\",
             r"\texttt{ollama} backend & \texttt{eval/run\_eval.py} & Not run & Runnable (needs daemon) \\",
-            r"\texttt{llama.cpp} backend & \texttt{eval/run\_eval.py} & Not run & Runnable (GBNF mode) \\",
+            f"\\texttt{{llama.cpp}} backend & \\texttt{{eval/results\\_llamacpp\\_qwen0.5b\\_60.json}} & Verified (60 cases) & {tex_escape(llamacpp_summary)} \\\\",
         ]
     )
     for label, rel_path in TEST_SUITES:
-        exists = (ROOT / rel_path).is_file()
-        status_str = "Source present" if exists else "Pending source"
-        result_str = "Not run (pytest skipped)" if exists else "N/A (bytecode only)"
+        status_str, result_str = format_suite_result(rel_path, pytest_counts)
         status_tex.append(
-            f"{tex_escape(label)} & \\texttt{{{tex_escape(rel_path)}}} & {status_str} & {result_str} \\\\"
+            f"{tex_escape(label)} & \\texttt{{{tex_escape(rel_path)}}} & {tex_escape(status_str)} & {tex_escape(result_str)} \\\\"
         )
     status_tex.extend(
         [
@@ -456,10 +601,16 @@ def main() -> None:
     )
     (OUT_DIR / "guard_summary.tex").write_text("\n".join(guard_tex) + "\n", encoding="utf-8")
 
-    print(f"Exported 6 files to {OUT_DIR}")
-    print(f"Tokenizer: {tok_name} | Byte savings: {tot_b_sav:.2f}% | Token savings: {tot_t_sav:.2f}%")
+    print(f"Exported 6 table files to {OUT_DIR} and {CODEC_5CASE_ASCII_PATH}")
+    print(f"Tokenizer (unicode): {tok_name} | Byte savings: {tot_b_sav:.2f}% | Token savings: {tot_t_sav:.2f}%")
+    at = ascii_5case["totals"]
+    print(
+        f"Tokenizer (ascii):   {ascii_5case['tokenizer']} | Byte savings: {at['byte_savings_pct']:.2f}% "
+        f"| Token savings: {at['token_savings_pct']:.2f}% | Pass: {at['exact_text_pass']}/{at['n_cases']}"
+    )
     print(f"Exact text match: {all_text_ok} | Exact token match: {all_tok_ok}")
     print(f"Parsed stub conditions: {', '.join(cond_order)}")
+    print(f"Parsed llama.cpp conditions: {', '.join(llamacpp_order)} ({llamacpp_summary})")
     print(
         f"Guard lexicon: nouns={gm['nouns']}, verbs={gm['verbs']}, modifiers={gm['modifiers']}, "
         f"entity_types={gm['entity_types']}, banned={gm['banned']} | "

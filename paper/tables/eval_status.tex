@@ -25,12 +25,14 @@ Suite / Backend & Source Artifact & Status & Result \\
 \texttt{newspeak-codec} round-trip & \texttt{newspeak-codec/} & Runnable & PASS (5/5 cases) \\
 60-case stub oracle & \texttt{eval/run\_eval.py} & Verified & 0 invalid lines (validate/retry) \\
 \texttt{ollama} backend & \texttt{eval/run\_eval.py} & Not run & Runnable (needs daemon) \\
-\texttt{llama.cpp} backend & \texttt{eval/run\_eval.py} & Not run & Runnable (GBNF mode) \\
-GBNF equivalence & \texttt{tests/test\_gbnf\_equivalence.py} & Source present & Not run (pytest skipped) \\
-Stub / interop tests & \texttt{tests/test\_interop.py} & Source present & Not run (pytest skipped) \\
-llama.cpp smoke test & \texttt{tests/test\_llamacpp\_smoke.py} & Source present & Not run (pytest skipped) \\
-Newspeak guard unit tests & \texttt{tests/test\_newspeak\_guard.py} & Source present & Not run (pytest skipped) \\
-Eval harness tests & \texttt{tests/test\_eval.py} & Source present & Not run (pytest skipped) \\
+\texttt{llama.cpp} backend & \texttt{eval/results\_llamacpp\_qwen0.5b\_60.json} & Verified (60 cases) & gbnf: 0 inv, 1st\_inv=0.0, hal=1.0, rec=0.0; prompt-only: 60 inv \\
+GBNF equivalence & \texttt{tests/test\_gbnf\_equivalence.py} & PASS & PASS (4 passed) \\
+Stub / interop tests & \texttt{tests/test\_interop.py} & PASS & PASS (3 passed) \\
+llama.cpp smoke test & \texttt{tests/test\_llamacpp\_smoke.py} & PASS & PASS (1 passed) \\
+Newspeak guard unit tests & \texttt{tests/test\_newspeak\_guard.py} & PASS & PASS (17 passed) \\
+Eval harness tests & \texttt{tests/test\_eval.py} & PASS & PASS (4 passed) \\
+Codec unit tests & \texttt{newspeak-codec/tests/test\_codec.py} & PASS & PASS (5 passed) \\
+Codec fuzz/CLI tests & \texttt{newspeak-codec/tests/test\_codec\_extra.py} & PASS & PASS (9 passed) \\
 \bottomrule
 \end{tabular}
 \end{table}

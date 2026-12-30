@@ -1,5 +1,7 @@
 # nwspK
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25813440.svg)](https://doi.org/10.5281/zenodo.25813440)
+
 Research repository investigating George Orwell's **Newspeak** (*Nineteen Eighty-Four*, 1949), its post-1949 scholarly extensions, and an **offline, 100% token-level lossless, LLM-native shorthand codec** inspired by Newspeak's morphological and lexical-compression rules.
 
 ## Repository Structure

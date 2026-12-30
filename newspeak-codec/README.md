@@ -1,30 +1,40 @@
 # newspeak-codec
 
-Offline, **100% token-level lossless**, LLM-native text shorthand codec in Python 3.12.
+Offline, **100% token-level lossless** morphological shorthand codec probe in Python 3.12, derived from the morphological rules in [`newspeak-knowledge-graph`](../newspeak-knowledge-graph/README.md).
 
 Combines:
-1. **Marker Escaping** — Guarantees literal reserved characters (`\`, `§`, `¬`, `⟦`, `⟧`, `+`, `~`) never collide with codec syntax.
-2. **Pre-Shared Static Codebook** — Replaces frequent multi-word boilerplate with compact `§<b62>` markers shared with the downstream LLM system prompt (`newspeak_codec.cli legend`).
-3. **Inline Delta Macros** — Automatically discovers document-local repeated phrases and emits `⟦d0=phrase⟧` headers when they yield net savings.
-4. **Reversible Newspeak Morphological Rules** — `extremely ` → `++`, `very ` → `+`, `not ` → `¬`, `ful\b` → `~f`, `wise\b` → `~w`.
+1. **Marker Escaping** — Guarantees literal reserved characters never collide with codec syntax in either **Unicode** (`§`, `¬`, `⟦`, `⟧`, `+`, `~`, `\`) or **ASCII-safe** (`@`, `!`, `[`, `]`, `+`, `~`, `\`) sigil mode.
+2. **Pre-Shared Static Codebook** — Replaces frequent multi-word boilerplate with compact prefix + base-62 markers shared with the downstream LLM system prompt (`newspeak_codec.cli legend`).
+3. **Inline Delta Macros** — Automatically discovers document-local repeated phrases and emits `⟦d0=phrase⟧` (Unicode) or `[d0=phrase]` (ASCII) headers when they yield net savings.
+4. **Reversible Newspeak Morphological Rules** — `extremely ` → `++`, `very ` → `+`, `not ` → `¬` / `!`, `ful\b` → `~f`, `wise\b` → `~w`.
 5. **Pluggable Tokenizer Interface** — Supports `tiktoken`, HuggingFace `tokenizers`, and a zero-dependency offline fallback regex tokenizer.
 
-> **Empirical note (`paper/tables/codec_summary.md`):** Across the deterministic 5-case benchmark, `newspeak-codec` achieves **5/5 exact text and token-ID round-trip bijection** with **23.11% byte savings**, while incurring a **23.81% token count increase (`-23.81%` token savings)** under `tiktoken:cl100k_base` due to BPE fragmentation of multi-byte Unicode sigils.
+## Empirical Summary (`tiktoken:cl100k_base`)
 
-> **Note on the 90% (10:1) compression target:** Natural English prose has an information-theoretic entropy floor of ~1.0–1.5 bits/character. This codec **strictly guarantees 100% losslessness** (never silently drops tokens) and reports exact byte and token savings; hitting 90% reduction requires high repetition or a domain-trained codebook (`train` command).
+Rather than pitching `newspeak-codec` as a general-purpose prompt compressor, we evaluate it as a controlled probe against `zlib` level 6 and BPE tokenization:
+
+| Benchmark | Config | Byte Savings | Token Savings | Latency / Notes |
+| :--- | :--- | ---: | ---: | :--- |
+| **5-case diagnostic** (`paper/tables/codec_summary.md`) | Unicode, `default` | `23.11%` | `-23.81%` | `5/5` exact bijection |
+| **5-case diagnostic** (`paper/tables/codec_summary.md`) | ASCII, `default` | `27.03%` | `-16.33%` | `5/5` exact bijection |
+| **120-case multi-domain** (`eval/results_codec_bench_120.json`) | ASCII, `trained` | `11.78%` | `-2.61%` agg. (`+3.93%` `legal`) | `120/120` exact bijection |
+| **`zlib` level-6 baseline** (`eval/results_codec_baselines.json`) | Standard `zlib` | `34.79%` (`33.32% ± 8.08%` mean) | — | `120/120` exact round-trip |
+| **Wall-clock latency** (`eval/results_codec_baselines.json`) | ASCII, `trained` (5 runs) | — | — | `1.185 ms/KB` encode, `0.058 ms/KB` decode (`20.4×` faster decode) |
+
+> **Note on entropy limits:** Natural English prose has an information-theoretic entropy floor of ~1.0–1.5 bits/character. This codec **strictly guarantees 100% losslessness** (never silently drops tokens) and reports exact byte and token savings; it trails `zlib` on raw byte compression and incurs BPE token inflation on non-repetitive text.
 
 ## Quick Start
 
 ```bash
 # Run unit tests
-python3 -m unittest discover -s tests -v
+python -m unittest discover -s tests -v
 
 # Encode with live metrics
-echo "It is important to note that in order to be very helpful, do not fail." | python3 -m newspeak_codec.cli encode --stats
+echo "It is important to note that in order to be very helpful, do not fail." | python -m newspeak_codec.cli encode --stats
 
 # Print the decoder legend for your LLM system prompt
-python3 -m newspeak_codec.cli legend
+python -m newspeak_codec.cli legend
 
 # Train a custom domain codebook offline
-python3 -m newspeak_codec.cli train corpus1.txt corpus2.txt -o data/my_codebook.json
+python -m newspeak_codec.cli train corpus1.txt corpus2.txt -o data/my_codebook.json
 ```

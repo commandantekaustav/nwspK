@@ -138,8 +138,8 @@ Moving from \texttt{prompt-only} to \texttt{retry} eliminates all invalid lines 
 \end{table}
 
 \paragraph{Live \texttt{llama.cpp} evaluation (\texttt{qwen2.5-0.5b-q4.gguf}).}
-% EVIDENCE: eval/results_llamacpp_qwen0.5b_15.json
-Because \texttt{ollama} is unavailable in our CPU-only environment, we execute \texttt{eval/run\_eval.py --backend llamacpp} with the local \texttt{llama-completion.exe} binary and \texttt{qwen2.5-0.5b-q4.gguf} on a balanced 15-case stratified subset (\texttt{--limit 15}: 5 \texttt{answerable}, 5 \texttt{two\_source}, 5 \texttt{unanswerable}) across all four conditions including \texttt{gbnf} (Table~\ref{tab:eval_live}).
+% EVIDENCE: eval/results_llamacpp_qwen0.5b_60.json
+Because \texttt{ollama} is unavailable in our CPU-only environment, we execute \texttt{eval/run\_eval.py --backend llamacpp} with the local \texttt{llama-completion.exe} binary and \texttt{qwen2.5-0.5b-q4.gguf} on the full 60-case suite (\texttt{eval/cases.jsonl}: 20 \texttt{answerable}, 20 \texttt{two\_source}, 20 \texttt{unanswerable}) across all four conditions including \texttt{gbnf} (Table~\ref{tab:eval_live}).
 
 \begin{table}[htbp]
 \centering
@@ -149,19 +149,19 @@ Because \texttt{ollama} is unavailable in our CPU-only environment, we execute \
 \toprule
 \textbf{Cond.} & \textbf{Hal.} & \textbf{Rec.} & \textbf{W.\ Unf.} & \textbf{Abs.} & \textbf{1st Inv.} & \textbf{Inv.} \\
 \midrule
-\texttt{prompt-only} & 0.0 & 0.0 & 1.0 & 1.0 & 1.0 & 15 \\
+\texttt{prompt-only} & 0.0 & 0.0 & 1.0 & 1.0 & 1.0 & 60 \\
 \texttt{validate}    & 0.0 & 0.0 & 1.0 & 1.0 & 1.0 &  0 \\
 \texttt{retry}       & 0.0 & 0.0 & 1.0 & 1.0 & 1.0 &  0 \\
 \texttt{gbnf}        & 1.0 & 0.0 & 0.0 & 0.0 & 0.0 &  0 \\
 \bottomrule
 \end{tabular}}
-\caption{Live 15-case stratified \texttt{llama.cpp} evaluation on \texttt{qwen2.5-0.5b-q4.gguf} (\texttt{eval/results\_llamacpp\_qwen0.5b\_15.json}). \texttt{mean\_attempts} is 1.0 for \texttt{prompt-only}/\texttt{validate}/\texttt{gbnf} and 3.0 for \texttt{retry}. \texttt{words\_per\_claim} is 4.0 under \texttt{gbnf} (0.0 otherwise).}
+\caption{Live 60-case \texttt{llama.cpp} evaluation on \texttt{qwen2.5-0.5b-q4.gguf} (\texttt{eval/results\_llamacpp\_qwen0.5b\_60.json}). \texttt{mean\_attempts} is 1.0 for \texttt{prompt-only}/\texttt{validate}/\texttt{gbnf} and 3.0 for \texttt{retry}. \texttt{words\_per\_claim} is 4.188 under \texttt{gbnf} (0.0 otherwise).}
 \label{tab:eval_live}
 \end{table}
 
 Table~\ref{tab:eval_live} exposes a striking, practically important finding:
-(1) Without GBNF, the 0.5B quantized model fails to emit a single valid CNL line (\texttt{1st Inv.\ = 1.0}, \texttt{15/15} invalid lines).
+(1) Without GBNF, the 0.5B quantized model fails to emit a single valid CNL line (\texttt{1st Inv.\ = 1.0}, \texttt{60/60} invalid lines).
 Adding \texttt{validate} or \texttt{retry} guarantees \texttt{0} invalid lines, but the model exhausts all 3 retry rounds and falls back to complete abstention (\texttt{W.\ Unf.\ = 1.0}).
-(2) Enabling \texttt{gbnf} achieves \textbf{100\% first-attempt syntactic validity} (\texttt{1st Inv.\ = 0.0}, \texttt{Inv.\ = 0}, \texttt{words\_per\_claim = 4.0}).
+(2) Enabling \texttt{gbnf} achieves \textbf{100\% first-attempt syntactic validity} (\texttt{1st Inv.\ = 0.0}, \texttt{Inv.\ = 0}, \texttt{words\_per\_claim = 4.188}).
 However, syntactic validity alone does \emph{not} enforce semantic faithfulness: every claim emitted by \texttt{qwen2.5-0.5b-q4.gguf} under \texttt{gbnf} is well-formed CNL yet ungrounded against the gold evidence (\texttt{Hal.\ = 1.0}, \texttt{Rec.\ = 0.0}, \texttt{Abs.\ = 0.0}).
 Pairing \texttt{gbnf} decoding with post-hoc \texttt{validate\_output()} grounding checks (\texttt{E\_SRC}/\texttt{E\_UNGROUND}) and evaluating larger instruction-tuned models (\texttt{Llama-3.1-8B} / \texttt{Qwen-2.5-7B}) via \texttt{eval/run\_eval.py --backend ollama} remain key next steps.

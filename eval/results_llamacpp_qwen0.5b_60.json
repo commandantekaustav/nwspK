@@ -1,0 +1,42 @@
+{
+  "prompt-only": {
+    "hallucination_rate": 0.0,
+    "recall": 0.0,
+    "wrongful_unfact_rate": 1.0,
+    "abstain_accuracy": 1.0,
+    "first_attempt_invalid_rate": 1.0,
+    "mean_attempts": 1.0,
+    "words_per_claim": 0.0,
+    "invalid_lines": 60
+  },
+  "validate": {
+    "hallucination_rate": 0.0,
+    "recall": 0.0,
+    "wrongful_unfact_rate": 1.0,
+    "abstain_accuracy": 1.0,
+    "first_attempt_invalid_rate": 1.0,
+    "mean_attempts": 1.0,
+    "words_per_claim": 0.0,
+    "invalid_lines": 0
+  },
+  "retry": {
+    "hallucination_rate": 0.0,
+    "recall": 0.0,
+    "wrongful_unfact_rate": 1.0,
+    "abstain_accuracy": 1.0,
+    "first_attempt_invalid_rate": 1.0,
+    "mean_attempts": 3.0,
+    "words_per_claim": 0.0,
+    "invalid_lines": 0
+  },
+  "gbnf": {
+    "hallucination_rate": 1.0,
+    "recall": 0.0,
+    "wrongful_unfact_rate": 0.0,
+    "abstain_accuracy": 0.0,
+    "first_attempt_invalid_rate": 0.0,
+    "mean_attempts": 1.0,
+    "words_per_claim": 4.188,
+    "invalid_lines": 0
+  }
+}

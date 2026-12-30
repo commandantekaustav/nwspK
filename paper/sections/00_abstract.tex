@@ -10,6 +10,6 @@ On the 5-case suite, Unicode sigils yield 23.11\% byte savings but expand tokens
 Third, \texttt{newspeak\_guard} defines a closed-lexicon controlled natural language (CNL) with
 % EVIDENCE: paper/tables/guard_summary.md
 30 nouns, 22 verbs, 20 modifiers, 9 entity types, and 18 GBNF rules, paired with grounding validation and bounded self-correction.
-% EVIDENCE: eval/results_stub.json | eval/results_llamacpp_qwen0.5b_15.json
+% EVIDENCE: eval/results_stub.json | eval/results_llamacpp_qwen0.5b_60.json
 On a 60-case stub-oracle evaluation, moving from \texttt{prompt-only} to \texttt{retry} lowers hallucination rate from 0.411 to 0.161 and raises recall from 0.550 to 0.867 with 0 invalid lines.
-On a live 15-case \texttt{llama.cpp} run (\texttt{qwen2.5-0.5b-q4.gguf}), GBNF guarantees 0 invalid lines on the first attempt yet exposes a stark syntax--semantics gap (\texttt{hallucination\_rate = 1.0}, \texttt{recall = 0.0}), underscoring the need to separate symbolic losslessness and grammar validity from semantic faithfulness.
+On a live 60-case \texttt{llama.cpp} run (\texttt{qwen2.5-0.5b-q4.gguf}), GBNF guarantees 0 invalid lines on the first attempt yet exposes a stark syntax--semantics gap (\texttt{hallucination\_rate = 1.0}, \texttt{recall = 0.0}), underscoring the need to separate symbolic losslessness and grammar validity from semantic faithfulness.

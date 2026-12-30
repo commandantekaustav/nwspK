@@ -54,6 +54,17 @@ class TestFuzzRoundTrip(unittest.TestCase):
         for s in ["", " ", "\n\n", "\t x \t"]:
             self.assertEqual(codec.decode(codec.encode(s)), s)
 
+    def test_ascii_mode_roundtrip_fuzz(self):
+        ascii_marks = ["\\", "@", "!", "[", "]", "+", "~", "++", "\\A", "@0", "[d0=x]", "~f", "\n", "  ", "é", "日本"]
+        codec = NewspeakCodec(tokenizer=get_tokenizer("fallback"), sigil_mode="ascii")
+        rng = random.Random(3)
+        for _ in range(300):
+            s = " ".join(rng.choice(ascii_marks + WORDS) for _ in range(rng.randint(0, 40)))
+            enc = codec.encode(s)
+            self.assertEqual(codec.decode(enc), s, repr(s))
+        for s in ["", "very very good", "Literal @0 [d0=foo] ! + ~ \\ end", "extremely careful and not awful."]:
+            self.assertEqual(codec.decode(codec.encode(s)), s, repr(s))
+
 
 class TestCodebook(unittest.TestCase):
     def test_save_load_roundtrip(self):

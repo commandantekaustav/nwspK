@@ -5,6 +5,10 @@ A comprehensive, citation-backed **lexical knowledge graph** encoding:
 2. Historical antecedents and precursor essays (*Politics and the English Language*, Basic English, Esperanto `mal-`, Nazi/Soviet syllabic contractions).
 3. Meaningful **post-1949 enhancements, scholarly frameworks, and critiques** (Klemperer's *LTI*, Young's *counterlanguages*, Fowler/Hodge/Kress Critical Linguistics, Lutz's 4-part *Doublespeak* typology, Poole's *Unspeak*, Green's *Dictionary of Jargon*, Dimitrov's *Strategic Silence*, Chomsky/Pullum/Pinker critiques of strong determinism, Praditya's 7-type neologism taxonomy, and the 2024 cross-linguistic rule-consistency constraint).
 
+## Role in `nwspK`
+
+In [`nwspK v0.1.0`](../README.md) (DOI [`10.5281/zenodo.25813440`](https://doi.org/10.5281/zenodo.25813440)), this graph serves as the **formal specification layer** from which both downstream subsystems are derived: the reversible morphological rules in [`newspeak-codec`](../newspeak-codec/README.md) and the closed-lexicon constraints in [`newspeak_guard`](../src/newspeak_guard/README.md).
+
 ## Graph Summary
 
 - **116 nodes** across 10 types: `Lexeme` (32), `Rule` (22), `Affix` (16), `DeletedConcept` (12), `Enhancement` (10), `IdeologicalPrinciple` (6), `VocabularyClass` (5), `HistoricalAntecedent` (5), `Exception` (4), `SourceLayer` (4).
@@ -41,14 +45,14 @@ newspeak-knowledge-graph/
 Validate the graph and regenerate CSV, RDF/Turtle, and citation traceability exports:
 
 ```bash
-python3 scripts/build_and_validate.py
+python scripts/build_and_validate.py
 ```
 
 Query nodes and citations from the command line:
 
 ```bash
-python3 scripts/query_graph.py --type Rule
-python3 scripts/query_graph.py --layer "Later Enhancements"
-python3 scripts/query_graph.py --node R_EUPHONY
-python3 scripts/query_graph.py --search doubleplus
+python scripts/query_graph.py --type Rule
+python scripts/query_graph.py --layer "Later Enhancements"
+python scripts/query_graph.py --node R_EUPHONY
+python scripts/query_graph.py --search doubleplus
 ```

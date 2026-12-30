@@ -3,12 +3,13 @@ We present \textit{nwspK}, a suite operationalizing Orwell's Newspeak specificat
 First, \texttt{newspeak-knowledge-graph} formalizes Newspeak's grammar, exceptions, antecedents, and critiques with
 % EVIDENCE: paper/metric_traceability.md
 116 nodes, 124 edges, and 18 BibTeX sources.
-Second, \texttt{newspeak-codec} is a deterministic, CPU-only, lossless shorthand codec combining marker escaping, a static base-62 codebook, inline delta macros, and reversible morphological rules.
-% EVIDENCE: paper/tables/codec_summary.md
-On a five-case benchmark, it achieves 5/5 exact text and token-ID round-trip bijection and 23.11\% byte reduction, while expanding tokens by 23.81\% (\texttt{-23.81\%} savings) under \texttt{tiktoken:cl100k\_base} due to non-ASCII sigil fragmentation.
+Second, \texttt{newspeak-codec} is a deterministic, CPU-only, lossless shorthand codec combining marker escaping, a static base-62 codebook, inline delta macros, and reversible morphological rules, supporting both Unicode and ASCII-safe sigil modes.
+% EVIDENCE: paper/tables/codec_summary.md | eval/results_codec_bench_120.json
+It achieves 5/5 (diagnostic) and 120/120 (multi-domain) exact character and token-ID bijection under \texttt{tiktoken:cl100k\_base}.
+On the 5-case suite, Unicode sigils yield 23.11\% byte savings but expand tokens by 23.81\% (\texttt{-23.81\%} savings) due to multi-byte BPE fragmentation; switching to ASCII-safe sigils cuts this penalty to \texttt{-16.33\%} and reduces worst-case token inflation across 120 multi-domain samples from \texttt{-40.98\%} to \texttt{-32.10\%} (reaching $+3.93\%$ mean token savings on \texttt{legal} text with a trained codebook).
 Third, \texttt{newspeak\_guard} defines a closed-lexicon controlled natural language (CNL) with
 % EVIDENCE: paper/tables/guard_summary.md
-30 nouns, 22 verbs, and 18 GBNF rules, paired with validation and bounded self-correction.
-% EVIDENCE: paper/tables/eval_status.md
-On a 60-case stub-oracle evaluation, moving from \texttt{prompt-only} to \texttt{retry} lowers hallucination rate from 0.411 to 0.161 and raises recall from 0.550 to 0.867, with 0 invalid lines under \texttt{validate} and \texttt{retry}.
-We separate symbolic losslessness from semantic accuracy; live Ollama and \texttt{llama.cpp} runs remain pending.
+30 nouns, 22 verbs, 20 modifiers, 9 entity types, and 18 GBNF rules, paired with grounding validation and bounded self-correction.
+% EVIDENCE: eval/results_stub.json | eval/results_llamacpp_qwen0.5b_15.json
+On a 60-case stub-oracle evaluation, moving from \texttt{prompt-only} to \texttt{retry} lowers hallucination rate from 0.411 to 0.161 and raises recall from 0.550 to 0.867 with 0 invalid lines.
+On a live 15-case \texttt{llama.cpp} run (\texttt{qwen2.5-0.5b-q4.gguf}), GBNF guarantees 0 invalid lines on the first attempt yet exposes a stark syntax--semantics gap (\texttt{hallucination\_rate = 1.0}, \texttt{recall = 0.0}), underscoring the need to separate symbolic losslessness and grammar validity from semantic faithfulness.

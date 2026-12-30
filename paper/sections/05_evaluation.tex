@@ -1,0 +1,167 @@
+We evaluate both subsystems independently across deterministic benchmarks, a 120-case multi-domain corpus, a 60-case stub-oracle harness, and a live quantized \texttt{llama.cpp} run.
+All metrics below are reproduced directly from repository JSON artifacts and verified offline under \texttt{tiktoken:cl100k\_base}.
+
+\subsection{Codec Evaluation: Round-Trip Bijection and Byte vs.\ Token Savings}
+\label{sec:eval-codec}
+
+\paragraph{Diagnostic 5-case benchmark.}
+% EVIDENCE: paper/tables/codec_summary.md
+Table~\ref{tab:codec_5case} contrasts the original Unicode sigil profile (\S, $\neg$, $\llbracket$, $\rrbracket$) against our ASCII-safe ablation (\texttt{@}, \texttt{!}, \texttt{[}, \texttt{]}) on the five-case diagnostic suite using \texttt{Codebook.default()}.
+Every sample achieves exact character and token-ID bijection (\texttt{5/5 PASS}).
+While Unicode sigils save 23.11\% in raw UTF-8 bytes (\texttt{714$\to$549}), they \emph{expand} token count by 23.81\% (\texttt{147$\to$182}, or \texttt{-23.81\%} token savings).
+The ASCII ablation improves both byte savings (\texttt{27.03\%}) and token savings (\texttt{-16.33\%}), cutting the \texttt{delta\_macros} token penalty by nearly 20 percentage points (\texttt{-58.06\%} to \texttt{-38.71\%}).
+
+\begin{table}[htbp]
+\centering
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Case} & \textbf{B\% (U)} & \textbf{T\% (U)} & \textbf{B\% (A)} & \textbf{T\% (A)} \\
+\midrule
+\texttt{morph\_rules}     & 28.57 & -50.00 & 30.16 & -50.00 \\
+\texttt{static\_codebook} & 26.58 &  10.53 & 29.75 &  10.53 \\
+\texttt{delta\_macros}    & 23.20 & -58.06 & 30.94 & -38.71 \\
+\texttt{escape\_safety}   &  7.69 & -35.00 &  6.41 & -25.00 \\
+\texttt{mixed\_prose}     & 24.36 & -17.39 & 28.21 & -10.87 \\
+\midrule
+\textbf{Total (5/5 PASS)} & \textbf{23.11} & \textbf{-23.81} & \textbf{27.03} & \textbf{-16.33} \\
+\bottomrule
+\end{tabular}}
+\caption{Five-case diagnostic benchmark comparing Unicode (U) and ASCII-safe (A) sigil modes under \texttt{tiktoken:cl100k\_base} (\texttt{Codebook.default()}, delta macros enabled). B\%: byte savings; T\%: token savings (negative denotes expansion). All cases pass exact text and token-ID bijection.}
+\label{tab:codec_5case}
+\end{table}
+
+\paragraph{120-case multi-domain benchmark.}
+% EVIDENCE: eval/results_codec_bench_120.json
+To assess generalization beyond five curated cases, we bundle a deterministic 120-case corpus (\texttt{eval/codec\_corpus.jsonl}, 43,227 bytes, 8,442 \texttt{cl100k\_base} tokens) spanning four domains of 30 samples each: \texttt{prose}, \texttt{code}, \texttt{legal}, and \texttt{wiki}.
+Table~\ref{tab:codec_120} reports aggregate savings, per-case mean $\pm$ std, and worst-case (minimum) savings across sigil modes and codebooks (\texttt{Codebook.default()} vs.\ a 32-entry corpus-trained \texttt{Codebook.train()}).
+All 480 encode--decode evaluations achieve 100\% exact character and token-ID bijection (\texttt{120/120}).
+
+\begin{table*}[t]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrc@{}}
+\toprule
+\textbf{Sigil Mode} & \textbf{Codebook} & \textbf{Agg B\%} & \textbf{Byte Mean$\pm$Std} & \textbf{Worst B\%} & \textbf{Agg T\%} & \textbf{Tok Mean$\pm$Std} & \textbf{Worst T\%} & \textbf{Pass} \\
+\midrule
+Unicode & \texttt{default} &  5.40 &  5.17$\pm$4.11 &  0.00 & -8.19 & -8.64$\pm$9.45 & -40.98 & 120/120 \\
+Unicode & \texttt{trained} & 10.90 & 12.34$\pm$11.09 & -0.51 & -3.66 & -2.75$\pm$9.09 & -24.59 & 120/120 \\
+ASCII   & \texttt{default} &  6.48 &  6.12$\pm$4.93 &  0.00 & -7.06 & -7.52$\pm$7.21 & -32.10 & 120/120 \\
+ASCII   & \texttt{trained} & 11.78 & 13.13$\pm$11.48 & -0.35 & -2.61 & -1.70$\pm$7.53 & -16.36 & 120/120 \\
+\bottomrule
+\end{tabular}}
+\caption{120-case multi-domain \texttt{newspeak-codec} benchmark (\texttt{eval/results\_codec\_bench\_120.json}) under \texttt{tiktoken:cl100k\_base}. ASCII-safe sigils consistently improve byte savings, aggregate token savings, and worst-case token inflation over Unicode sigils.}
+\label{tab:codec_120}
+\end{table*}
+
+Breaking down the \texttt{trained} codebook results by domain reveals a sharp split between natural prose and source code (Table~\ref{tab:codec_domains}):
+ASCII sigils turn \texttt{legal} text net token-\emph{positive} ($+3.93\%$ mean, up to $+13.79\%$), whereas on \texttt{code} snippets ASCII delimiters slightly hurt relative to Unicode ($-1.76\%$ vs.\ $+0.06\%$ mean token savings) because literal \texttt{@}, \texttt{[}, and \texttt{]} characters trigger escape expansion.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Domain} & \textbf{B\% (U)} & \textbf{T\% (U)} & \textbf{B\% (A)} & \textbf{T\% (A)} \\
+\midrule
+\texttt{code}  (30) &  2.68 &   0.06 &  2.40 &  -1.76 \\
+\texttt{legal} (30) & 15.54 &   2.03 & 16.77 &   3.93 \\
+\texttt{prose} (30) & 27.34 &  -2.59 & 28.31 &  -1.55 \\
+\texttt{wiki}  (30) &  3.81 & -10.50 &  5.06 &  -7.42 \\
+\bottomrule
+\end{tabular}
+\caption{Mean byte (B\%) and token (T\%) savings by domain using \texttt{Codebook.train()} under \texttt{tiktoken:cl100k\_base} (\texttt{eval/results\_codec\_bench\_120.json}).}
+\label{tab:codec_domains}
+\end{table}
+
+\subsection{BPE Sigil Fragmentation and Entropy Bounds}
+\label{sec:eval-sigils}
+% EVIDENCE: eval/results_codec_bench_120.json
+Table~\ref{tab:sigil_bpe} isolates the exact token cost of each codec marker in \texttt{tiktoken:cl100k\_base}.
+The primary driver of the \texttt{-23.81\%} diagnostic token inflation is the inline delta macro pair $\llbracket$ and $\rrbracket$: each is a 3-byte UTF-8 symbol that splits into \textbf{2 BPE tokens}, costing 4 tokens per header definition before counting the phrase or \texttt{=} separator.
+Replacing them with single-byte ASCII \texttt{[} and \texttt{]} halves header delimiter cost from 4 tokens to 2.
+Similarly, \S\texttt{0} and \texttt{@0} both cost 2 tokens in context (\texttt{`` \S0''}, \texttt{`` @0''}), while the two-character suffix shorthands \texttt{\textasciitilde f} and \texttt{\textasciitilde w} always tokenize into 2 separate tokens—often worse than English \texttt{ful}/\texttt{wise}, which BPE frequently merges into the stem token.
+
+\begin{table}[htbp]
+\centering
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Role} & \textbf{U (B/Tok)} & \textbf{U Ctx} & \textbf{A (B/Tok)} & \textbf{A Ctx} \\
+\midrule
+Static prefix (\S/\texttt{@})   & 2/1 & 2 & 1/1 & 2 \\
+Delta open ($\llbracket$/\texttt{[})  & 3/2 & 2 & 1/1 & 1 \\
+Delta close ($\rrbracket$/\texttt{]}) & 3/2 & 2 & 1/1 & 1 \\
+Negation ($\neg$/\texttt{!})      & 2/1 & 1 & 1/1 & 1 \\
+Plus (\texttt{+})                 & 1/1 & 1 & 1/1 & 1 \\
+Doubleplus (\texttt{++})          & 2/1 & 1 & 2/1 & 1 \\
+Suffix \texttt{-ful} (\texttt{\textasciitilde f}) & 2/2 & 2 & 2/2 & 2 \\
+Suffix \texttt{-wise} (\texttt{\textasciitilde w}) & 2/2 & 2 & 2/2 & 2 \\
+\bottomrule
+\end{tabular}}
+\caption{UTF-8 byte length and \texttt{tiktoken:cl100k\_base} token count per codec sigil (isolated and with a leading space / sample ID for \texttt{static\_prefix}).}
+\label{tab:sigil_bpe}
+\end{table}
+
+From an information-theoretic perspective, natural English prose exhibits a Shannon entropy of approximately 1.0--1.5 bits/character.
+Symbolic shorthand codecs cannot defeat that source-coding limit on arbitrary unrepeated text; their leverage comes strictly from eliminating \emph{structural redundancy} (repeated boilerplate, system prompts, and shared schemas) while remaining human- and LLM-inspectable.
+
+\subsection{\texttt{newspeak\_guard} Evaluation}
+\label{sec:eval-guard}
+% EVIDENCE: eval/cases.jsonl | paper/tables/guard_summary.md
+The evaluation set \texttt{eval/cases.jsonl} contains 60 interleaved cases (20 \texttt{answerable}, 20 \texttt{two\_source}, 20 \texttt{unanswerable}) whose 80 gold lines validate 80/80 against \texttt{grammar.py}.
+We evaluate across four conditions in \texttt{eval/run\_eval.py}: \texttt{prompt-only} (no validation), \texttt{validate} (reject invalid lines to abstention), \texttt{retry} (bounded $\le 3$-round self-correction loop), and \texttt{gbnf} (token-level grammar masking in \texttt{llama.cpp}).
+
+\paragraph{60-case deterministic stub oracle.}
+% EVIDENCE: eval/results_stub.json
+Table~\ref{tab:eval_stub} summarizes the full 60-case \texttt{stub} oracle baseline, which injects controlled faults to verify pipeline mechanics independent of any specific LLM.
+Moving from \texttt{prompt-only} to \texttt{retry} eliminates all invalid lines (\texttt{12$\to$0}), cuts hallucination rate from \texttt{0.411} to \texttt{0.161}, lifts recall from \texttt{0.550} to \texttt{0.867}, and drives wrongful abstentions to \texttt{0.000} at an average of \texttt{1.35} attempts.
+
+\begin{table}[htbp]
+\centering
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Cond.} & \textbf{Hal.} & \textbf{Rec.} & \textbf{W.\ Unf.} & \textbf{Abs.} & \textbf{Att.} & \textbf{Inv.} \\
+\midrule
+\texttt{prompt-only} & 0.411 & 0.550 & 0.175 & 0.750 & 1.00 & 12 \\
+\texttt{validate}    & 0.233 & 0.550 & 0.375 & 0.900 & 1.00 &  0 \\
+\texttt{retry}       & 0.161 & 0.867 & 0.000 & 0.900 & 1.35 &  0 \\
+\bottomrule
+\end{tabular}}
+\caption{60-case \texttt{stub} oracle pipeline baseline (\texttt{eval/results\_stub.json}). Hal.: hallucination rate; Rec.: recall; W.\ Unf.: wrongful \texttt{unfact} rate; Abs.: abstain accuracy; Att.: mean attempts; Inv.: invalid lines.}
+\label{tab:eval_stub}
+\end{table}
+
+\paragraph{Live \texttt{llama.cpp} evaluation (\texttt{qwen2.5-0.5b-q4.gguf}).}
+% EVIDENCE: eval/results_llamacpp_qwen0.5b_15.json
+Because \texttt{ollama} is unavailable in our CPU-only environment, we execute \texttt{eval/run\_eval.py --backend llamacpp} with the local \texttt{llama-completion.exe} binary and \texttt{qwen2.5-0.5b-q4.gguf} on a balanced 15-case stratified subset (\texttt{--limit 15}: 5 \texttt{answerable}, 5 \texttt{two\_source}, 5 \texttt{unanswerable}) across all four conditions including \texttt{gbnf} (Table~\ref{tab:eval_live}).
+
+\begin{table}[htbp]
+\centering
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Cond.} & \textbf{Hal.} & \textbf{Rec.} & \textbf{W.\ Unf.} & \textbf{Abs.} & \textbf{1st Inv.} & \textbf{Inv.} \\
+\midrule
+\texttt{prompt-only} & 0.0 & 0.0 & 1.0 & 1.0 & 1.0 & 15 \\
+\texttt{validate}    & 0.0 & 0.0 & 1.0 & 1.0 & 1.0 &  0 \\
+\texttt{retry}       & 0.0 & 0.0 & 1.0 & 1.0 & 1.0 &  0 \\
+\texttt{gbnf}        & 1.0 & 0.0 & 0.0 & 0.0 & 0.0 &  0 \\
+\bottomrule
+\end{tabular}}
+\caption{Live 15-case stratified \texttt{llama.cpp} evaluation on \texttt{qwen2.5-0.5b-q4.gguf} (\texttt{eval/results\_llamacpp\_qwen0.5b\_15.json}). \texttt{mean\_attempts} is 1.0 for \texttt{prompt-only}/\texttt{validate}/\texttt{gbnf} and 3.0 for \texttt{retry}. \texttt{words\_per\_claim} is 4.0 under \texttt{gbnf} (0.0 otherwise).}
+\label{tab:eval_live}
+\end{table}
+
+Table~\ref{tab:eval_live} exposes a striking, practically important finding:
+(1) Without GBNF, the 0.5B quantized model fails to emit a single valid CNL line (\texttt{1st Inv.\ = 1.0}, \texttt{15/15} invalid lines).
+Adding \texttt{validate} or \texttt{retry} guarantees \texttt{0} invalid lines, but the model exhausts all 3 retry rounds and falls back to complete abstention (\texttt{W.\ Unf.\ = 1.0}).
+(2) Enabling \texttt{gbnf} achieves \textbf{100\% first-attempt syntactic validity} (\texttt{1st Inv.\ = 0.0}, \texttt{Inv.\ = 0}, \texttt{words\_per\_claim = 4.0}).
+However, syntactic validity alone does \emph{not} enforce semantic faithfulness: every claim emitted by \texttt{qwen2.5-0.5b-q4.gguf} under \texttt{gbnf} is well-formed CNL yet ungrounded against the gold evidence (\texttt{Hal.\ = 1.0}, \texttt{Rec.\ = 0.0}, \texttt{Abs.\ = 0.0}).
+Pairing \texttt{gbnf} decoding with post-hoc \texttt{validate\_output()} grounding checks (\texttt{E\_SRC}/\texttt{E\_UNGROUND}) and evaluating larger instruction-tuned models (\texttt{Llama-3.1-8B} / \texttt{Qwen-2.5-7B}) via \texttt{eval/run\_eval.py --backend ollama} remain key next steps.

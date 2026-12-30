@@ -26,9 +26,24 @@ from .rules import (
 )
 from .tokenizer import BaseTokenizer, get_tokenizer
 
-_DELTA_HEADER_RE = re.compile(r"⟦([^=⟦⟧]+)=([^⟦⟧]*)⟧")
-_DELTA_MARKER_RE = re.compile(r"§(d[0-9a-zA-Z]+)")
-_STATIC_MARKER_RE = re.compile(r"§([0-9a-zA-Z]+)")
+_SIGIL_PROFILES = {
+    "unicode": {
+        "prefix": "§",
+        "open": "⟦",
+        "close": "⟧",
+        "header_re": re.compile(r"⟦([^=⟦⟧]+)=([^⟦⟧]*)⟧"),
+        "delta_re": re.compile(r"§(d[0-9a-zA-Z]+)"),
+        "static_re": re.compile(r"§([0-9a-zA-Z]+)"),
+    },
+    "ascii": {
+        "prefix": "@",
+        "open": "[",
+        "close": "]",
+        "header_re": re.compile(r"\[([^=\[\]]+)=([^\[\]]*)\]"),
+        "delta_re": re.compile(r"@(d[0-9a-zA-Z]+)"),
+        "static_re": re.compile(r"@([0-9a-zA-Z]+)"),
+    },
+}
 
 
 @dataclass
@@ -59,8 +74,19 @@ class NewspeakCodec:
         enable_newspeak_rules: bool = True,
         delta_min_count: int = 2,
         delta_max_macros: int = 32,
+        sigil_mode: str = "unicode",
     ) -> None:
-        self.codebook = codebook if codebook is not None else Codebook.default()
+        if sigil_mode not in _SIGIL_PROFILES:
+            raise ValueError(f"Unknown sigil_mode: {sigil_mode!r} (expected 'unicode' or 'ascii')")
+        self.sigil_mode = sigil_mode
+        prof = _SIGIL_PROFILES[sigil_mode]
+        self._prefix: str = prof["prefix"]
+        self._open: str = prof["open"]
+        self._close: str = prof["close"]
+        self._header_re: re.Pattern[str] = prof["header_re"]
+        self._delta_re: re.Pattern[str] = prof["delta_re"]
+        self._static_re: re.Pattern[str] = prof["static_re"]
+        self.codebook = codebook if codebook is not None else Codebook.default(prefix=self._prefix)
         self.tokenizer = tokenizer if tokenizer is not None else get_tokenizer("auto")
         self.enable_delta_macros = enable_delta_macros
         self.enable_newspeak_rules = enable_newspeak_rules
@@ -83,7 +109,7 @@ class NewspeakCodec:
         for phrase, cnt in counts.items():
             if cnt < self.delta_min_count:
                 continue
-            # Cost of header ⟦d0=phrase⟧ + cnt * len(§d0) vs cnt * len(phrase)
+            # Cost of header <open>d0=phrase<close> + cnt * len(<prefix>d0) vs cnt * len(phrase)
             overhead = len(phrase) + 6
             savings = cnt * (len(phrase) - 3) - overhead
             if savings > 0:
@@ -102,7 +128,7 @@ class NewspeakCodec:
 
     def encode(self, text: str) -> str:
         # Step 1: Escape reserved syntax characters
-        body = escape_markers(text)
+        body = escape_markers(text, sigil_mode=self.sigil_mode)
 
         # Step 2: Static codebook substitution (longest phrases first)
         # Note: use a word/boundary-safe plain replace on exact literal strings
@@ -120,17 +146,17 @@ class NewspeakCodec:
             if macros:
                 header_parts = []
                 for mid, phrase in macros:
-                    code = f"§{mid}"
+                    code = f"{self._prefix}{mid}"
                     replaced = self._safe_replace(body, phrase, code)
                     if replaced != body:
                         body = replaced
-                        header_parts.append(f"⟦{mid}={phrase}⟧")
+                        header_parts.append(f"{self._open}{mid}={phrase}{self._close}")
                 if header_parts:
                     header = "".join(header_parts)
 
         # Step 4: Reversible Newspeak morphological shorthand
         if self.enable_newspeak_rules:
-            body = apply_newspeak_encode(body)
+            body = apply_newspeak_encode(body, sigil_mode=self.sigil_mode)
 
         return header + body
 
@@ -146,7 +172,7 @@ class NewspeakCodec:
         delta_map: Dict[str, str] = {}
         idx = 0
         while True:
-            m = _DELTA_HEADER_RE.match(encoded, idx)
+            m = self._header_re.match(encoded, idx)
             if not m:
                 break
             delta_map[m.group(1)] = m.group(2)
@@ -155,7 +181,7 @@ class NewspeakCodec:
 
         # Step 4 inverse: Newspeak morphological rules
         if self.enable_newspeak_rules:
-            body = apply_newspeak_decode(body)
+            body = apply_newspeak_decode(body, sigil_mode=self.sigil_mode)
 
         # Step 3 inverse: Delta macros (always start with 'd')
         if delta_map:
@@ -163,7 +189,7 @@ class NewspeakCodec:
                 key = m.group(1)
                 return delta_map.get(key, m.group(0))
 
-            body = _DELTA_MARKER_RE.sub(_repl_delta, body)
+            body = self._delta_re.sub(_repl_delta, body)
 
         # Step 2 inverse: Static codebook markers
         if self.codebook.entries:
@@ -171,10 +197,10 @@ class NewspeakCodec:
                 full = m.group(0)
                 return self.codebook.entries.get(full, full)
 
-            body = _STATIC_MARKER_RE.sub(_repl_static, body)
+            body = self._static_re.sub(_repl_static, body)
 
         # Step 1 inverse: Unescape reserved markers
-        return unescape_markers(body)
+        return unescape_markers(body, sigil_mode=self.sigil_mode)
 
     def encode_with_report(self, text: str) -> Tuple[str, CompressionReport]:
         t0 = time.perf_counter()
@@ -188,7 +214,7 @@ class NewspeakCodec:
         comp_ids = self.tokenizer.encode(encoded)
         dec_ids = self.tokenizer.encode(decoded)
 
-        delta_count = len(_DELTA_HEADER_RE.findall(encoded))
+        delta_count = len(self._header_re.findall(encoded))
         b_ratio = (orig_bytes / comp_bytes) if comp_bytes else 1.0
         t_ratio = (len(orig_ids) / len(comp_ids)) if comp_ids else 1.0
 

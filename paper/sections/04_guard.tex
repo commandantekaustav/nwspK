@@ -1,0 +1,55 @@
+% EVIDENCE: src/newspeak_guard/{lexicon.json,grammar.py,export_gbnf.py,constraints.gbnf,canonicalizer.py}
+While \texttt{newspeak-codec} solves reversible text compaction, offline RAG and extraction pipelines also face structural drift and factual hallucination.
+\texttt{newspeak\_guard} operationalizes Orwell's closed-vocabulary and regular-affixation design as a verifiable controlled natural language (CNL) output guard (Figure~\ref{fig:arch}b).
+
+\subsection{Closed Lexicon (\texttt{lexicon.json})}
+\label{sec:guard-lexicon}
+% EVIDENCE: paper/tables/guard_summary.md
+The schema version \texttt{1} lexicon in \texttt{src/newspeak\_guard/lexicon.json} fixes a minimal, auditable vocabulary:
+\begin{itemize}
+  \item \textbf{30 nouns} (e.g., \texttt{person}, \texttt{company}, \texttt{claim}, \texttt{record}, \texttt{cost}, \texttt{profit});
+  \item \textbf{22 verbs} (e.g., \texttt{say}, \texttt{confirm}, \texttt{cause}, \texttt{own}, \texttt{buy}, \texttt{deny}, \texttt{win});
+  \item \textbf{20 modifiers} (e.g., \texttt{good}, \texttt{bad}, \texttt{large}, \texttt{small}, \texttt{true}, \texttt{false}, \texttt{legal});
+  \item \textbf{9 entity types} (\texttt{person}, \texttt{org}, \texttt{place}, \texttt{date}, \texttt{number}, \texttt{money}, \texttt{doc}, \texttt{event}, \texttt{thing});
+  \item \textbf{37 banned terms} mapped to canonical replacements or structural directives (e.g., \texttt{big}$\to$\texttt{large}, \texttt{corporation}$\to$\texttt{company}, \texttt{maybe}$\to$\texttt{unfact [Sn]}, \texttt{and}/\texttt{or}$\to$split into separate lines, articles/prepositions dropped);
+  \item \textbf{Control parameters:} abstention token \texttt{null\_token = "unfact"} and maximum pre-nominal adjectives \texttt{max\_adj = 2}.
+\end{itemize}
+
+\subsection{CNL Grammar and Error Taxonomy (\texttt{grammar.py})}
+\label{sec:guard-grammar}
+Every non-empty output line must conform to one of two rigid forms:
+\begin{align*}
+  \text{line} &::= \text{NP}\;[\text{ADV}]\;\text{VERB}\;\text{NP}\;[\text{S}n] \\
+              &\quad \mid\; \texttt{unfact}\;[\text{S}n] \\
+  \text{NP}   &::= \text{ADJ}^{\{0,2\}}\;(\text{NOUN}[\texttt{s}] \mid \texttt{@etype:value}) \\
+  \text{ADJ}  &::= [\texttt{plus}\mid\texttt{doubleplus}][\texttt{un}]\text{MOD}\texttt{ful} \\
+  \text{ADV}  &::= [\texttt{plus}\mid\texttt{doubleplus}][\texttt{un}]\text{MOD}\texttt{wise} \\
+  \text{VERB} &::= [\texttt{un}]\text{ROOT}[\texttt{ed}]
+\end{align*}
+where source citations \texttt{[S}$n$\texttt{]} are bounded to 1--3 digits (\texttt{\textasciicircum\textbackslash[(S\textbackslash d\{1,3\})\textbackslash]\$}) to prevent digit-looping in small models, and entity values match \texttt{[a-z0-9\_]\{1,40\}}.
+
+\texttt{grammar.py} classifies each token and emits structured \texttt{Issue} diagnostics across 9 error codes:
+\texttt{E\_CASE} (uppercase characters),
+\texttt{E\_CHAR} (disallowed punctuation),
+\texttt{E\_UNK} (out-of-lexicon token or unknown entity type),
+\texttt{E\_SYN} (banned synonym or connective),
+\texttt{E\_AFFIX} (illegal affixation or double negation \texttt{unun}),
+\texttt{E\_ORDER} (empty output or invalid SVO slot),
+\texttt{E\_AMBIG} (extra trailing clause tokens),
+\texttt{E\_SRC} (missing, malformed, or unknown source ID), and
+\texttt{E\_UNGROUND} (entity value absent from its cited source span).
+
+\subsection{GBNF Export (\texttt{export\_gbnf.py})}
+\label{sec:guard-gbnf}
+% EVIDENCE: src/newspeak_guard/export_gbnf.py | paper/tables/guard_summary.md
+Following grammar-constrained decoding \cite{geng-etal-2023-grammar,willard2023_outlines}, \texttt{export\_gbnf.py} compiles \texttt{lexicon.json} directly into 18 deterministic GBNF production rules written to \texttt{src/newspeak\_guard/constraints.gbnf} (\texttt{root}, \texttt{line}, \texttt{fact}, \texttt{nul}, \texttt{np}, \texttt{head}, \texttt{adj}, \texttt{adv}, \texttt{intens}, \texttt{neg}, \texttt{verb}, \texttt{noun}, \texttt{ent}, \texttt{src}, \texttt{mod}, \texttt{vroot}, \texttt{nroot}, \texttt{etype}).
+During inference with \texttt{llama.cpp} (\texttt{--grammar-file}), token logits that violate any active production are masked prior to sampling, guaranteeing syntactic conformance without finetuning.
+A built-in \texttt{--check} flag detects drift between \texttt{lexicon.json} and \texttt{constraints.gbnf} in CI.
+
+\subsection{Validation and Bounded Self-Correction (\texttt{canonicalizer.py})}
+\label{sec:guard-canon}
+Because a context-free grammar cannot verify semantic provenance, \texttt{canonicalizer.py} pairs prompt compilation (\texttt{compile\_prompt()}) with context-aware post-validation (\texttt{validate\_output()}).
+When a source mapping \texttt{context} is provided, \texttt{validate\_output()} checks every statement's citation ID against \texttt{context} keys (raising \texttt{E\_SRC} on unknown IDs) and verifies that each entity's normalized value (\texttt{val.replace("\_", " ")}) occurs as a case-insensitive substring of \texttt{context[s.source]} (raising \texttt{E\_UNGROUND} otherwise).
+
+Finally, \texttt{self\_correct()} executes a bounded feedback loop of at most $\le 3$ rounds (\texttt{max\_rounds = 3}): on any validation failure, it appends the previous draft and concise bulleted \texttt{res.feedback()} diagnostics to the user prompt and re-queries the model.
+If the output remains invalid after round 3, the pipeline safely abstains rather than emitting unverified claims.

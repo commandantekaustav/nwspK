@@ -1,0 +1,453 @@
+{
+  "n_cases": 120,
+  "domains": [
+    "code",
+    "legal",
+    "prose",
+    "wiki"
+  ],
+  "sigil_breakdown": {
+    "tiktoken:cl100k_base": [
+      {
+        "role": "static_prefix",
+        "unicode": "§",
+        "unicode_bytes": 2,
+        "unicode_tokens": 1,
+        "unicode_ctx_tokens": 2,
+        "ascii": "@",
+        "ascii_bytes": 1,
+        "ascii_tokens": 1,
+        "ascii_ctx_tokens": 2
+      },
+      {
+        "role": "delta_open",
+        "unicode": "⟦",
+        "unicode_bytes": 3,
+        "unicode_tokens": 2,
+        "unicode_ctx_tokens": 2,
+        "ascii": "[",
+        "ascii_bytes": 1,
+        "ascii_tokens": 1,
+        "ascii_ctx_tokens": 1
+      },
+      {
+        "role": "delta_close",
+        "unicode": "⟧",
+        "unicode_bytes": 3,
+        "unicode_tokens": 2,
+        "unicode_ctx_tokens": 2,
+        "ascii": "]",
+        "ascii_bytes": 1,
+        "ascii_tokens": 1,
+        "ascii_ctx_tokens": 1
+      },
+      {
+        "role": "negation",
+        "unicode": "¬",
+        "unicode_bytes": 2,
+        "unicode_tokens": 1,
+        "unicode_ctx_tokens": 1,
+        "ascii": "!",
+        "ascii_bytes": 1,
+        "ascii_tokens": 1,
+        "ascii_ctx_tokens": 1
+      },
+      {
+        "role": "plus",
+        "unicode": "+",
+        "unicode_bytes": 1,
+        "unicode_tokens": 1,
+        "unicode_ctx_tokens": 1,
+        "ascii": "+",
+        "ascii_bytes": 1,
+        "ascii_tokens": 1,
+        "ascii_ctx_tokens": 1
+      },
+      {
+        "role": "doubleplus",
+        "unicode": "++",
+        "unicode_bytes": 2,
+        "unicode_tokens": 1,
+        "unicode_ctx_tokens": 1,
+        "ascii": "++",
+        "ascii_bytes": 2,
+        "ascii_tokens": 1,
+        "ascii_ctx_tokens": 1
+      },
+      {
+        "role": "suffix_ful",
+        "unicode": "~f",
+        "unicode_bytes": 2,
+        "unicode_tokens": 2,
+        "unicode_ctx_tokens": 2,
+        "ascii": "~f",
+        "ascii_bytes": 2,
+        "ascii_tokens": 2,
+        "ascii_ctx_tokens": 2
+      },
+      {
+        "role": "suffix_wise",
+        "unicode": "~w",
+        "unicode_bytes": 2,
+        "unicode_tokens": 2,
+        "unicode_ctx_tokens": 2,
+        "ascii": "~w",
+        "ascii_bytes": 2,
+        "ascii_tokens": 2,
+        "ascii_ctx_tokens": 2
+      }
+    ]
+  },
+  "runs": {
+    "tiktoken:cl100k_base": {
+      "unicode": {
+        "default_codebook": {
+          "n_cases": 120,
+          "orig_bytes": 43227,
+          "comp_bytes": 40891,
+          "overall_byte_savings_pct": 5.4,
+          "byte_savings_stats": {
+            "mean": 5.17,
+            "std": 4.11,
+            "min": 0.0,
+            "max": 22.93
+          },
+          "orig_tokens": 8442,
+          "comp_tokens": 9133,
+          "overall_token_savings_pct": -8.19,
+          "token_savings_stats": {
+            "mean": -8.64,
+            "std": 9.45,
+            "min": -40.98,
+            "max": 5.0
+          },
+          "delta_macros_total": 55,
+          "exact_text_pass": 120,
+          "exact_token_pass": 120,
+          "by_domain": {
+            "code": {
+              "count": 30,
+              "byte_savings_pct": {
+                "mean": 3.51,
+                "std": 1.6,
+                "min": 1.07,
+                "max": 5.54
+              },
+              "token_savings_pct": {
+                "mean": -0.57,
+                "std": 2.25,
+                "min": -5.19,
+                "max": 1.56
+              }
+            },
+            "legal": {
+              "count": 30,
+              "byte_savings_pct": {
+                "mean": 4.63,
+                "std": 2.3,
+                "min": 0.0,
+                "max": 7.74
+              },
+              "token_savings_pct": {
+                "mean": -6.61,
+                "std": 9.68,
+                "min": -25.0,
+                "max": 5.0
+              }
+            },
+            "prose": {
+              "count": 30,
+              "byte_savings_pct": {
+                "mean": 8.45,
+                "std": 5.82,
+                "min": 3.09,
+                "max": 22.93
+              },
+              "token_savings_pct": {
+                "mean": -16.12,
+                "std": 10.37,
+                "min": -40.98,
+                "max": -2.86
+              }
+            },
+            "wiki": {
+              "count": 30,
+              "byte_savings_pct": {
+                "mean": 4.11,
+                "std": 3.3,
+                "min": 1.02,
+                "max": 9.39
+              },
+              "token_savings_pct": {
+                "mean": -11.25,
+                "std": 4.33,
+                "min": -16.42,
+                "max": -2.67
+              }
+            }
+          }
+        },
+        "trained_codebook": {
+          "n_cases": 120,
+          "orig_bytes": 43227,
+          "comp_bytes": 38517,
+          "overall_byte_savings_pct": 10.9,
+          "byte_savings_stats": {
+            "mean": 12.34,
+            "std": 11.09,
+            "min": -0.51,
+            "max": 38.95
+          },
+          "orig_tokens": 8442,
+          "comp_tokens": 8751,
+          "overall_token_savings_pct": -3.66,
+          "token_savings_stats": {
+            "mean": -2.75,
+            "std": 9.09,
+            "min": -24.59,
+            "max": 13.79
+          },
+          "delta_macros_total": 53,
+          "exact_text_pass": 120,
+          "exact_token_pass": 120,
+          "by_domain": {
+            "code": {
+              "count": 30,
+              "byte_savings_pct": {
+                "mean": 2.68,
+                "std": 3.58,
+                "min": 0.0,
+                "max": 9.61
+              },
+              "token_savings_pct": {
+                "mean": 0.06,
+                "std": 3.19,
+                "min": -5.19,
+                "max": 6.06
+              }
+            },
+            "legal": {
+              "count": 30,
+              "byte_savings_pct": {
+                "mean": 15.54,
+                "std": 4.29,
+                "min": 9.65,
+                "max": 22.96
+              },
+              "token_savings_pct": {
+                "mean": 2.03,
+                "std": 11.32,
+                "min": -16.25,
+                "max": 13.79
+              }
+            },
+            "prose": {
+              "count": 30,
+              "byte_savings_pct": {
+                "mean": 27.34,
+                "std": 7.15,
+                "min": 17.2,
+                "max": 38.95
+              },
+              "token_savings_pct": {
+                "mean": -2.59,
+                "std": 8.93,
+                "min": -24.59,
+                "max": 11.43
+              }
+            },
+            "wiki": {
+              "count": 30,
+              "byte_savings_pct": {
+                "mean": 3.81,
+                "std": 2.82,
+                "min": -0.51,
+                "max": 7.12
+              },
+              "token_savings_pct": {
+                "mean": -10.5,
+                "std": 4.61,
+                "min": -16.42,
+                "max": -2.67
+              }
+            }
+          }
+        }
+      },
+      "ascii": {
+        "default_codebook": {
+          "n_cases": 120,
+          "orig_bytes": 43227,
+          "comp_bytes": 40428,
+          "overall_byte_savings_pct": 6.48,
+          "byte_savings_stats": {
+            "mean": 6.12,
+            "std": 4.93,
+            "min": 0.0,
+            "max": 26.59
+          },
+          "orig_tokens": 8442,
+          "comp_tokens": 9038,
+          "overall_token_savings_pct": -7.06,
+          "token_savings_stats": {
+            "mean": -7.52,
+            "std": 7.21,
+            "min": -32.1,
+            "max": 5.0
+          },
+          "delta_macros_total": 55,
+          "exact_text_pass": 120,
+          "exact_token_pass": 120,
+          "by_domain": {
+            "code": {
+              "count": 30,
+              "byte_savings_pct": {
+                "mean": 3.48,
+                "std": 1.81,
+                "min": 0.71,
+                "max": 6.24
+              },
+              "token_savings_pct": {
+                "mean": -2.4,
+                "std": 3.81,
+                "min": -9.09,
+                "max": 1.56
+              }
+            },
+            "legal": {
+              "count": 30,
+              "byte_savings_pct": {
+                "mean": 5.95,
+                "std": 2.9,
+                "min": 0.0,
+                "max": 9.2
+              },
+              "token_savings_pct": {
+                "mean": -4.7,
+                "std": 6.69,
+                "min": -17.5,
+                "max": 5.0
+              }
+            },
+            "prose": {
+              "count": 30,
+              "byte_savings_pct": {
+                "mean": 9.53,
+                "std": 7.36,
+                "min": 1.16,
+                "max": 26.59
+              },
+              "token_savings_pct": {
+                "mean": -14.8,
+                "std": 7.25,
+                "min": -32.1,
+                "max": -2.86
+              }
+            },
+            "wiki": {
+              "count": 30,
+              "byte_savings_pct": {
+                "mean": 5.52,
+                "std": 3.53,
+                "min": 1.33,
+                "max": 10.91
+              },
+              "token_savings_pct": {
+                "mean": -8.17,
+                "std": 2.9,
+                "min": -11.94,
+                "max": -2.67
+              }
+            }
+          }
+        },
+        "trained_codebook": {
+          "n_cases": 120,
+          "orig_bytes": 43227,
+          "comp_bytes": 38133,
+          "overall_byte_savings_pct": 11.78,
+          "byte_savings_stats": {
+            "mean": 13.13,
+            "std": 11.48,
+            "min": -0.35,
+            "max": 41.0
+          },
+          "orig_tokens": 8442,
+          "comp_tokens": 8662,
+          "overall_token_savings_pct": -2.61,
+          "token_savings_stats": {
+            "mean": -1.7,
+            "std": 7.53,
+            "min": -16.36,
+            "max": 13.79
+          },
+          "delta_macros_total": 53,
+          "exact_text_pass": 120,
+          "exact_token_pass": 120,
+          "by_domain": {
+            "code": {
+              "count": 30,
+              "byte_savings_pct": {
+                "mean": 2.4,
+                "std": 3.51,
+                "min": -0.35,
+                "max": 9.61
+              },
+              "token_savings_pct": {
+                "mean": -1.76,
+                "std": 4.44,
+                "min": -9.09,
+                "max": 6.06
+              }
+            },
+            "legal": {
+              "count": 30,
+              "byte_savings_pct": {
+                "mean": 16.77,
+                "std": 3.83,
+                "min": 12.5,
+                "max": 23.9
+              },
+              "token_savings_pct": {
+                "mean": 3.93,
+                "std": 8.45,
+                "min": -8.75,
+                "max": 13.79
+              }
+            },
+            "prose": {
+              "count": 30,
+              "byte_savings_pct": {
+                "mean": 28.31,
+                "std": 8.21,
+                "min": 15.26,
+                "max": 41.0
+              },
+              "token_savings_pct": {
+                "mean": -1.55,
+                "std": 7.65,
+                "min": -16.36,
+                "max": 11.43
+              }
+            },
+            "wiki": {
+              "count": 30,
+              "byte_savings_pct": {
+                "mean": 5.06,
+                "std": 3.03,
+                "min": 1.02,
+                "max": 8.33
+              },
+              "token_savings_pct": {
+                "mean": -7.42,
+                "std": 3.56,
+                "min": -11.94,
+                "max": -2.67
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

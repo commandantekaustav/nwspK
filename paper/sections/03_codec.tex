@@ -1,0 +1,71 @@
+% EVIDENCE: newspeak-codec/newspeak_codec/{rules,codebook,codec,tokenizer}.py
+Unlike neural prompt compressors that drop tokens with irreversible information loss \cite{jiang-etal-2023-llmlingua}, \texttt{newspeak-codec} is a deterministic, CPU-only, zero-dependency textual codec designed for exact round-trip bijection.
+Given an input string $x \in \Sigma^*$ and a deterministic tokenizer $\tau : \Sigma^* \to \mathbb{N}^*$, encoding $E(x)$ and decoding $D(E(x))$ guarantee both exact character recovery $D(E(x)) = x$ and exact token-ID recovery $\tau(D(E(x))) = \tau(x)$.
+
+\subsection{Four-Stage Reversible Pipeline}
+\label{sec:codec-pipeline}
+As illustrated in Figure~\ref{fig:arch}a, $E = E_4 \circ E_3 \circ E_2 \circ E_1$ composes four ordered transformations implemented in \texttt{codec.py}, \texttt{codebook.py}, and \texttt{rules.py}:
+\begin{enumerate}
+  \item \textbf{Marker escaping ($E_1$, \texttt{escape\_markers()}):}
+  Before any shorthand marker is introduced, every literal occurrence of a reserved syntax character is replaced with a unique two-character escape sequence.
+  In the default Unicode profile, the seven escape pairs are:
+  $\backslash\!\to\!\backslash\backslash$,
+  \S$\!\to\!\backslash\texttt{S}$,
+  $\neg\!\to\!\backslash\texttt{N}$,
+  $\llbracket\!\to\!\backslash\texttt{L}$,
+  $\rrbracket\!\to\!\backslash\texttt{R}$,
+  \texttt{+}$\!\to\!\backslash\texttt{P}$, and
+  \texttt{\textasciitilde}$\!\to\!\backslash\texttt{T}$.
+  Because $\backslash$ is escaped first, the mapping $E_1$ is strictly injective and its image contains no unescaped reserved sigil.
+
+  \item \textbf{Static base-62 codebook ($E_2$, \texttt{codebook.py}):}
+  A bijective dictionary maps frequent multi-word boilerplate phrases to compact markers \S\texttt{<b62>} over the 62-character alphabet $[0\text{-}9\text{a-zA-Z}]$.
+  \texttt{Codebook.default()} ships 16 high-frequency phrases (e.g., \textit{``it is important to note that''}, \textit{``in order to''}, \textit{``as a result of''}), while \texttt{Codebook.train()} induces domain-specific codebooks ranked by net byte savings $(\mathrm{len}(p)-3)\cdot\mathrm{count}(p)$.
+  Phrases are matched longest-first via \texttt{\_safe\_replace()}, which appends the negative lookahead \texttt{(?![0-9A-Za-z])} so a marker such as \S\texttt{0} cannot fuse with an adjacent alphanumeric character (e.g., \S\texttt{0a}).
+
+  \item \textbf{Inline delta macros ($E_3$, \texttt{codec.py}):}
+  For document-local repetition not covered by the static codebook, \texttt{\_discover\_delta\_macros()} scans 2--6 word n-grams (length $\ge 8$, frequency $\ge 2$, up to 32 macros) and retains non-overlapping phrases with positive net byte savings $c(\mathrm{len}(p)-3) - (\mathrm{len}(p)+6) > 0$.
+  Each selected phrase $p_i$ receives a marker \S\texttt{d<b62>} (prefixed with \texttt{d} to stay disjoint from static numeric IDs) and is declared in a header prepended to the message: $\llbracket\texttt{d<b62>}=p_i\rrbracket$.
+
+  \item \textbf{Reversible Newspeak morphology ($E_4$, \texttt{rules.py}):}
+  Translating the productive affix operators from \S\ref{sec:kg-grammar}, five ordered regex rules compact frequent intensifiers, negation, and suffixes:
+  \begin{center}
+  \small
+  \begin{tabular}{@{}lll@{}}
+  \toprule
+  \textbf{Source pattern} & \textbf{Unicode} & \textbf{ASCII} \\
+  \midrule
+  \texttt{\textbackslash bextremely } & \texttt{++} & \texttt{++} \\
+  \texttt{\textbackslash bvery (?!very |\textbackslash +\textbackslash +)} & \texttt{+} & \texttt{+} \\
+  \texttt{\textbackslash bnot } & $\neg$ & \texttt{!} \\
+  \texttt{ful\textbackslash b} & \texttt{\textasciitilde f} & \texttt{\textasciitilde f} \\
+  \texttt{wise\textbackslash b} & \texttt{\textasciitilde w} & \texttt{\textasciitilde w} \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+\end{enumerate}
+
+\subsection{Inverse Pipeline and Bijection Conditions}
+\label{sec:codec-bijection}
+Decoding executes the exact reverse composition:
+\begin{equation}
+  D = E_1^{-1} \circ E_2^{-1} \circ E_3^{-1} \circ E_4^{-1}
+\end{equation}
+First, the parser peels leading header tuples $\llbracket\texttt{id}=p\rrbracket$ into a local delta table $\Delta$ and isolates the body.
+Then: ($4^{-1}$) \texttt{apply\_newspeak\_decode()} expands \texttt{++} before \texttt{+}, followed by $\neg$, \texttt{\textasciitilde f}, and \texttt{\textasciitilde w};
+($3^{-1}$) delta markers matching \S\texttt{(d[0-9a-zA-Z]+)} are replaced via $\Delta$;
+($2^{-1}$) static markers matching \S\texttt{([0-9a-zA-Z]+)} are replaced via the shared codebook; and
+($1^{-1}$) \texttt{unescape\_markers()} restores all escaped literals in a single regex pass \texttt{\textbackslash([\textbackslash\textbackslash SNLRPT])}.
+
+Exact character bijection $D(E(x)) = x$ holds whenever three invariants are maintained:
+(i) \emph{Escape separation}: no raw reserved character survives $E_1$, preventing marker collisions during $E_2^{-1}$--$E_4^{-1}$ (e.g., an original \texttt{\textbackslash S} becomes \texttt{\textbackslash\textbackslash S}, which unescapes back to \texttt{\textbackslash S} rather than \S);
+(ii) \emph{Boundary safety}: the negative lookahead \texttt{(?![0-9A-Za-z])} ensures greedy base-62 marker regexes match the exact span emitted by $E_2$ and $E_3$; and
+(iii) \emph{Order-sensitive intensifier guard}: the lookahead \texttt{(?!very |\textbackslash +\textbackslash +)} leaves \texttt{very } literal before another \texttt{very } or \texttt{++}, preventing \textit{``very very ''} from collapsing into \texttt{++} and erroneously decoding as \textit{``extremely ''}.
+Under any deterministic tokenizer $\tau$ with $\tau(x) = \tau(y)$ whenever $x = y$, character bijection immediately implies exact token-ID bijection $\tau(D(E(x))) = \tau(x)$.
+
+\subsection{ASCII-Safe Sigil Ablation and Tokenizers}
+\label{sec:codec-ascii}
+Because multi-byte Unicode sigils (\S, $\neg$, $\llbracket$, $\rrbracket$) rarely merge inside English BPE vocabularies, we implement an optional \texttt{sigil\_mode="ascii"} profile in \texttt{rules.py}, \texttt{codebook.py}, and \texttt{codec.py}.
+It replaces \S{} with \texttt{@}, $\llbracket$/$\rrbracket$ with \texttt{[}/\texttt{]}, and $\neg$ with \texttt{!}, using the parallel collision-free escape map (\texttt{@}$\to$\texttt{\textbackslash A}, \texttt{!}$\to$\texttt{\textbackslash N}, \texttt{[}$\to$\texttt{\textbackslash L}, \texttt{]}$\to$\texttt{\textbackslash R}, while keeping \texttt{\textbackslash}, \texttt{+}, \texttt{\textasciitilde} identical).
+The codec attaches a pluggable \texttt{BaseTokenizer} interface supporting \texttt{tiktoken} (\texttt{cl100k\_base} default), HuggingFace \texttt{tokenizers}, and a zero-dependency \texttt{fallback-regex-v1} backend.
+We verify both Unicode and ASCII profiles with 500 escape-fuzz and 600 full round-trip fuzz trials in \texttt{newspeak-codec/tests/test\_codec\_extra.py}.

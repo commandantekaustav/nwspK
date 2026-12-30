@@ -1,0 +1,15 @@
+\paragraph{Symbolic losslessness vs.\ semantic faithfulness.}
+A central limitation—and intentional design boundary—of \textit{nwspK} is that \emph{symbolic round-trip losslessness} does not imply \emph{semantic comprehension or factual faithfulness}.
+\texttt{newspeak-codec} guarantees exact character and token-ID bijection $D(E(x)) = x$, but we have not yet measured whether downstream LLMs comprehend encoded prompts without decoding them first.
+Conversely, \texttt{newspeak\_guard} guarantees syntactic validity under GBNF masking (\texttt{invalid\_lines = 0}) and verifies that entity strings occur in their cited source span (\texttt{E\_UNGROUND}), yet substring matching cannot detect negated or inverted verb polarity (e.g., substituting \texttt{buy} for \texttt{sell} or \texttt{confirm} for \texttt{deny} with grounded entities).
+
+\paragraph{Tokenizer and BPE fragmentation constraints.}
+Our codec benchmarks are measured offline under \texttt{tiktoken:cl100k\_base} because \texttt{o200k\_base} and HuggingFace tokenizer weights require network download when not locally cached.
+Under \texttt{cl100k\_base}, non-ASCII sigils (\S, $\neg$, $\llbracket$, $\rrbracket$) and two-character suffixes (\texttt{\textasciitilde f}, \texttt{\textasciitilde w}) fragment across BPE merge boundaries, turning positive byte savings into negative token savings on short, unrepeated text.
+Switching to ASCII-safe sigils mitigates this penalty on prose and legal text, but introduces escaping overhead on code containing literal \texttt{@}, \texttt{[}, or \texttt{]} tokens.
+True subword-level compression across arbitrary domains requires either tokenizer-aware delimiter selection or custom BPE merge entries.
+
+\paragraph{Hardware, model scale, and evaluation scope.}
+Because no GPU or \texttt{ollama} daemon is available in our CPU-only evaluation environment, live model evaluations use quantized GGUF inference via \texttt{llama.cpp} (\texttt{qwen2.5-0.5b-q4.gguf}) on a balanced 15-case stratified subset alongside the full 60-case deterministic stub-oracle baseline.
+Results on 0.5B quantized models do not generalize directly to 7B--8B+ instruction-tuned models (\texttt{Llama-3.1-8B}, \texttt{Qwen-2.5-7B}); we ship runnable \texttt{eval/run\_eval.py} commands for reproducing full 60-case runs under Ollama or GPU-accelerated \texttt{llama.cpp}.
+Finally, our 120-case codec corpus is synthetically constructed across four domains (prose, code, legal, wiki) for reproducibility; future work should benchmark against public corpora (e.g., WikiText, StackExchange, and Pile subsets) and profile Python regex latency against compiled Rust/PyO3 bindings.

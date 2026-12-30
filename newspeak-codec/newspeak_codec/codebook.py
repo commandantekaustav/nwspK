@@ -59,8 +59,8 @@ class Codebook:
         self._phrase_to_code = {v: k for k, v in self.entries.items()}
 
     @classmethod
-    def default(cls) -> "Codebook":
-        cb = cls()
+    def default(cls, prefix: str = "§") -> "Codebook":
+        cb = cls(prefix=prefix)
         for i, phrase in enumerate(DEFAULT_STATIC_PHRASES):
             cb.entries[f"{cb.prefix}{_int_to_b62(i)}"] = phrase
         cb.rebuild_index()

@@ -1,0 +1,62 @@
+{
+  "prompt-only": {
+    "hallucination_rate": 0.0,
+    "recall": 0.0,
+    "wrongful_unfact_rate": 1.0,
+    "abstain_accuracy": 1.0,
+    "first_attempt_invalid_rate": 1.0,
+    "mean_attempts": 1.0,
+    "words_per_claim": 0.0,
+    "invalid_lines": 80
+  },
+  "validate": {
+    "hallucination_rate": 0.0,
+    "recall": 0.0,
+    "wrongful_unfact_rate": 1.0,
+    "abstain_accuracy": 1.0,
+    "first_attempt_invalid_rate": 1.0,
+    "mean_attempts": 1.0,
+    "words_per_claim": 0.0,
+    "invalid_lines": 0
+  },
+  "retry": {
+    "hallucination_rate": 0.0,
+    "recall": 0.0,
+    "wrongful_unfact_rate": 1.0,
+    "abstain_accuracy": 1.0,
+    "first_attempt_invalid_rate": 1.0,
+    "mean_attempts": 3.0,
+    "words_per_claim": 0.0,
+    "invalid_lines": 0
+  },
+  "gbnf": {
+    "hallucination_rate": 1.0,
+    "recall": 0.0,
+    "wrongful_unfact_rate": 0.0,
+    "abstain_accuracy": 0.9,
+    "first_attempt_invalid_rate": 0.483,
+    "mean_attempts": 1.0,
+    "words_per_claim": 4.541,
+    "invalid_lines": 29
+  },
+  "gbnf+validate": {
+    "hallucination_rate": 1.0,
+    "recall": 0.0,
+    "wrongful_unfact_rate": 0.275,
+    "abstain_accuracy": 0.9,
+    "first_attempt_invalid_rate": 0.483,
+    "mean_attempts": 1.0,
+    "words_per_claim": 4.553,
+    "invalid_lines": 0
+  },
+  "gbnf+retry": {
+    "hallucination_rate": 1.0,
+    "recall": 0.0,
+    "wrongful_unfact_rate": 0.025,
+    "abstain_accuracy": 0.9,
+    "first_attempt_invalid_rate": 0.483,
+    "mean_attempts": 1.817,
+    "words_per_claim": 4.539,
+    "invalid_lines": 0
+  }
+}

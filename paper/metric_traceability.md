@@ -11,7 +11,8 @@
 | `tab:codec_domains` | Domain breakdown (`code`, `legal`, `prose`, `wiki`) for `trained` codebook | `eval/results_codec_bench_120.json` (`runs["tiktoken:cl100k_base"][mode]["trained_codebook"]["by_domain"]`) | `python eval/bench_codec.py --json eval/results_codec_bench_120.json` | VERIFIED |
 | `tab:sigil_bpe` | Per-sigil UTF-8 byte & `tiktoken:cl100k_base` token breakdown | `eval/results_codec_bench_120.json` (`sigil_breakdown["tiktoken:cl100k_base"]`) | `python eval/bench_codec.py --json eval/results_codec_bench_120.json` | VERIFIED |
 | `tab:eval_stub` | 60-case `stub` oracle pipeline baseline (`prompt-only`, `validate`, `retry`) | `eval/results_stub.json` | `python eval/run_eval.py --backend stub --out eval/results_stub.json` | VERIFIED |
-| `tab:eval_live` | Live 60-case `llama.cpp` evaluation (`qwen2.5-0.5b-q4.gguf`, including `gbnf`) | `eval/results_llamacpp_qwen0.5b_60.json` | `python eval/run_eval.py --backend llamacpp --model .tools/qwen2.5-0.5b-q4.gguf --out eval/results_llamacpp_qwen0.5b_60.json` | VERIFIED |
+| `tab:eval_live` | Live 60-case `llama.cpp` evaluation (`qwen2.5-0.5b-q4.gguf` CPU vs. `Qwen2.5-7B-Instruct-Q4_K_M.gguf` T4 GPU, all 6 modes) | `eval/results_llamacpp_qwen0.5b_60.json`, `eval/results_llamacpp_qwen0.5b_60_v2.json`, `eval/results_llamacpp_qwen7b_60.json` | `python eval/run_eval.py --backend llamacpp --model <gguf> --out <json>` | VERIFIED |
+| `sec:eval-codec` | `zlib` level-6 baseline & `newspeak-codec` wall-clock latency (120-case corpus) | `eval/results_codec_baselines.json` | `python eval/bench_codec_baselines.py` | VERIFIED |
 
 ## 1. Knowledge Graph Metrics (`newspeak-knowledge-graph/`)
 
@@ -54,7 +55,9 @@
 | Evaluation cases (`eval/cases.jsonl`) | `eval/cases.jsonl` | `60` cases (`20` answerable, `20` two_source, `20` unanswerable), `80/80` gold lines valid | VERIFIED |
 | 60-case `stub` oracle | `eval/results_stub.json` (`eval/run_eval.py --backend stub`) | `prompt-only`: halluc `0.411`, recall `0.550`, inv `12` \| `validate`: halluc `0.233`, recall `0.550`, inv `0` \| `retry`: halluc `0.161`, recall `0.867`, inv `0` | VERIFIED |
 | `ollama` backend | `eval/run_eval.py --backend ollama` | Not run (requires local `ollama` daemon) | RUNNABLE |
-| 60-case `llama.cpp` backend | `eval/results_llamacpp_qwen0.5b_60.json` | `prompt-only`: inv `60`, 1st_inv `1.0`, w_unf `1.0` \| `validate`: inv `0`, w_unf `1.0` \| `retry`: inv `0`, att `3.0`, w_unf `1.0` \| `gbnf`: inv `0`, 1st_inv `0.0`, hal `1.0`, rec `0.0`, words/claim `4.188` | VERIFIED |
+| 60-case `llama.cpp` backend (0.5B CPU, v1 & v2) | `eval/results_llamacpp_qwen0.5b_60.json`, `eval/results_llamacpp_qwen0.5b_60_v2.json` | `prompt-only`: inv `60`, 1st_inv `1.0`, w_unf `1.0` \| `gbnf`: inv `0`, 1st_inv `0.0`, hal `1.0`, rec `0.0`, words/claim `4.188` \| `gbnf+validate`/`gbnf+retry`: inv `0`, 1st_inv `0.117`, w_unf `0.175`, abs `0.0`, hal `1.0`, rec `0.0` (att `1.0`/`1.233`, wpc `4.224`) | VERIFIED |
+| 60-case `llama.cpp` backend (7B T4 GPU) | `eval/results_llamacpp_qwen7b_60.json` | `prompt-only`: inv `80`, 1st_inv `1.0`, w_unf `1.0` \| `gbnf`: inv `29`, 1st_inv `0.483`, abs `0.9`, hal `1.0`, rec `0.0`, wpc `4.541` \| `gbnf+retry`: inv `0`, 1st_inv `0.483`, w_unf `0.025`, abs `0.9`, att `1.817`, hal `1.0`, rec `0.0`, wpc `4.539` | VERIFIED |
+| `zlib` & codec latency baseline | `eval/results_codec_baselines.json` | `zlib` level 6: `34.79%` aggregate byte savings (`33.32% ± 8.08%` mean, 120/120 exact) \| `newspeak-codec` (ASCII trained): `1.185 ms/KB` encode, `0.058 ms/KB` decode median (120/120 exact) | VERIFIED |
 | GBNF equivalence | `tests/test_gbnf_equivalence.py` | `4 passed` (`pytest -v`) | VERIFIED |
 | Stub / interop tests | `tests/test_interop.py` | `3 passed` (`pytest -v`) | VERIFIED |
 | `llama.cpp` smoke test | `tests/test_llamacpp_smoke.py` | `1 passed` (`pytest -v`) | VERIFIED |

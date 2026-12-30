@@ -1,26 +1,78 @@
 \documentclass[11pt]{article}
 % Switch [review] to [preprint] for Zenodo/OSF DOI release, or [final] for camera-ready
 \usepackage[review]{acl}
-\usepackage{times} \usepackage{latexsym} \usepackage[T1]{fontenc} \usepackage[utf8]{inputenc} \usepackage{microtype} \usepackage{inconsolata} \usepackage{booktabs} \usepackage{graphicx} \usepackage{amsmath} \usepackage{xcolor} \usepackage{tikz} \usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{stmaryrd}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc}
+
 \newcommand{\todo}[1]{\textcolor{red}{#1}}
-\title{\(\textit{nwspK}:\) Formalizing Orwellian Newspeak as a Lexical Knowledge Graph,\\ Lossless Shorthand Codec, and Constrained Decoding Guard for LLM Pipelines}
-\author{Kaustav Basu \\ Independent Researcher \( \texttt{kaustavcodes@gmail.com}\) }
-\begin{document} \maketitle
-\begin{abstract} \input{sections/00_abstract} \end{abstract}
-\section{Introduction} \label{sec:intro} \input{sections/01_intro}
+
+\title{\textit{nwspK}: Formalizing Orwellian Newspeak as a Lexical Knowledge Graph,\\ Lossless Shorthand Codec, and Constrained Decoding Guard for LLM Pipelines}
+\author{Anonymous ACL Submission}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{sections/00_abstract}
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+\input{sections/01_intro}
+
 \begin{figure*}[t]
 \centering
 \resizebox{\textwidth}{!}{\input{figures/system_architecture}}
-\caption{Architecture of \textit{nwspK}, comprising two independent subsystems: (a) the deterministic, lossless \texttt{newspeak-codec} round-trip pipeline and (b) the \texttt{newspeak\_guard} controlled natural language (CNL) and GBNF constrained-decoding pipeline.}
+\caption{Architecture of \textit{nwspK}, comprising two independent subsystems: (a) the deterministic, lossless \texttt{newspeak-codec} round-trip pipeline (supporting Unicode and ASCII-safe sigil profiles) and (b) the \texttt{newspeak\_guard} controlled natural language (CNL) and GBNF constrained-decoding pipeline.}
 \label{fig:arch}
 \end{figure*}
-\section{Formalizing Newspeak: Lexical Knowledge Graph} \label{sec:kg} \input{sections/02_knowledge_graph}
-\section{Lossless Codec and Constrained Decoding Architecture} \label{sec:architecture} \input{sections/03_architecture}
-\section{Empirical Evaluation and Tokenization Trade-offs} \label{sec:eval} \input{sections/04_evaluation}
-\section{Conclusion} \label{sec:conclusion} \input{sections/05_conclusion}
-% ARR Mandatory Uncounted Section (does not count toward the 4-page limit)
+
+\section{Formalizing Newspeak: Lexical Knowledge Graph}
+\label{sec:kg}
+\input{sections/02_knowledge_graph}
+
+\section{\texttt{newspeak-codec}: Offline Lossless Shorthand Codec}
+\label{sec:codec}
+\input{sections/03_codec}
+
+\section{\texttt{newspeak\_guard}: Constrained CNL Decoding}
+\label{sec:guard}
+\input{sections/04_guard}
+
+\section{Empirical Evaluation}
+\label{sec:eval}
+\input{sections/05_evaluation}
+
+\section{Conclusion}
+\label{sec:conclusion}
+We presented \textit{nwspK}, operationalizing Orwell's 1949 Newspeak specification into three open-source artifacts: a 116-node, 124-edge citation-backed lexical knowledge graph (\S\ref{sec:kg}), a deterministic CPU-only lossless shorthand codec (\S\ref{sec:codec}), and a closed-lexicon CNL guard compiled to 18 GBNF rules (\S\ref{sec:guard}).
+Our empirical evaluation (\S\ref{sec:eval}) establishes two practical design lessons for offline LLM pipelines: (1) byte-level shorthand compression does not automatically yield BPE token savings under \texttt{tiktoken:cl100k\_base}, where switching from multi-byte Unicode sigils to single-byte ASCII delimiters and training domain-specific codebooks substantially reduces token inflation (turning \texttt{legal} domain token savings positive at $+3.93\%$ mean); and (2) separating grammar enforcement from grounding validation cleanly eliminates malformed outputs while reducing hallucinated claims.
+All code, corpora, and table-generation scripts are reproducible offline.
+
+% ARR Mandatory Uncounted Sections (after Conclusion)
 \section*{Limitations}
+\label{sec:limitations}
 \input{sections/06_limitations}
-% Bibliography (uncounted; synced from newspeak-knowledge-graph/citations/bibliography.bib)
+
+\section*{Ethics Statement}
+\label{sec:ethics}
+Although \textit{nwspK} draws formal inspiration from George Orwell's fictional authoritarian language, its engineering goals are strictly opposed to ideological censorship.
+\texttt{newspeak-codec} is an opt-in, strictly bijective text encoding that preserves every input character and token ID.
+\texttt{newspeak\_guard} restricts LLM \emph{output} syntax to surface source-grounded, auditable claims and explicitly emit \texttt{unfact} rather than fabricating unsupported statements.
+All corpora used in this paper are synthetic or drawn from public-domain/standard technical descriptions containing no personal or private data.
+
 \bibliography{refs}
 \end{document}

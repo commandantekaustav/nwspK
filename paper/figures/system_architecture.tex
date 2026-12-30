@@ -6,13 +6,13 @@
 % Note: newspeak-codec is NOT wired into newspeak_guard or eval/run_eval.py;
 % the two subsystems operate independently and are drawn as separate panels.
 %
-% Required packages: tikz, \usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+% Required packages: tikz, stmaryrd, \usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
 
 \begin{tikzpicture}[
-  node distance=0.65cm and 0.9cm,
+  node distance=0.62cm and 1.1cm,
   box/.style={
     draw, rounded corners=3pt, align=center,
-    font=\small, inner sep=4.5pt, minimum width=3.1cm,
+    font=\small, inner sep=4.5pt, minimum width=3.3cm,
     fill=gray!8
   },
   paneltitle/.style={
@@ -32,14 +32,14 @@
   \begin{scope}[local bounding box=panelA]
     \node[paneltitle] (tA) {(a) \texttt{newspeak-codec} (lossless round-trip)};
 
-    \node[box, below=0.45cm of tA] (raw) {Raw Text};
-    \node[box, below=of raw] (e1) {1. \texttt{escape\_markers()}\\{\scriptsize \texttt{rules.py}: $\backslash,\S,\neg,\llbracket,\rrbracket,+,\sim$}};
-    \node[box, below=of e1]  (e2) {2. Static Codebook\\{\scriptsize \texttt{codebook.py}: \S\textless b62\textgreater}};
-    \node[box, below=of e2]  (e3) {3. Inline Delta Macros\\{\scriptsize \texttt{codec.py}: $\llbracket$d\textless b62\textgreater=phrase$\rrbracket$}};
-    \node[box, below=of e3]  (e4) {4. Newspeak Rules\\{\scriptsize \texttt{rules.py}: \texttt{++}, \texttt{+}, $\neg$, \texttt{\textasciitilde f}, \texttt{\textasciitilde w}}};
+    \node[box, below=0.5cm of tA] (raw) {Raw Text};
+    \node[box, below=of raw] (e1) {1. \texttt{escape\_markers()}\\{\scriptsize \texttt{rules.py}: $\backslash$, \S, $\neg$, $\llbracket$, $\rrbracket$, \texttt{+}, \texttt{\textasciitilde}}};
+    \node[box, below=of e1]  (e2) {2. Static Codebook\\{\scriptsize \texttt{codebook.py}: \S\textless b62\textgreater{} / \texttt{@}\textless b62\textgreater}};
+    \node[box, below=of e2]  (e3) {3. Inline Delta Macros\\{\scriptsize \texttt{codec.py}: $\llbracket$\texttt{d}\textless b62\textgreater\texttt{=phrase}$\rrbracket$}};
+    \node[box, below=of e3]  (e4) {4. Newspeak Rules\\{\scriptsize \texttt{rules.py}: \texttt{++}, \texttt{+}, $\neg$/\texttt{!}, \texttt{\textasciitilde f}, \texttt{\textasciitilde w}}};
     \node[box, below=of e4, fill=blue!8] (enc) {Encoded Text};
     \node[box, below=of enc, fill=gray!12] (dec) {Inverse Codec ($4^{-1}\!\to\!3^{-1}\!\to\!2^{-1}\!\to\!1^{-1}$)};
-    \node[box, below=of dec, fill=green!10] (rawout) {Raw Text\\{\scriptsize exact text \& token round-trip}};
+    \node[box, below=of dec, fill=green!10] (rawout) {Raw Text\\{\scriptsize exact text \& token-ID bijection}};
 
     \draw[arrow] (raw) -- (e1);
     \draw[arrow] (e1)  -- (e2);
@@ -53,34 +53,39 @@
   % =====================================================================
   % Panel (b): newspeak_guard (CNL + constrained decoding)
   % =====================================================================
-  \begin{scope}[xshift=7.8cm, local bounding box=panelB]
+  \begin{scope}[xshift=9.2cm, local bounding box=panelB]
     \node[paneltitle] (tB) {(b) \texttt{newspeak\_guard} (CNL + constrained decoding)};
 
-    \node[box, below=0.45cm of tB] (lex) {\texttt{lexicon.json}\\{\scriptsize nouns, verbs, modifiers, types}};
-    \node[box, below=of lex] (gram) {\texttt{grammar.py}\\{\scriptsize \texttt{Lexicon.load()}, \texttt{validate\_text()}}};
+    \node[box, below=0.5cm of tB, minimum width=4.4cm] (lex) {\texttt{lexicon.json}\\{\scriptsize 30 nouns, 22 verbs, 20 mods, 9 types}};
+    \node[box, below=0.65cm of lex, minimum width=4.4cm] (gram) {\texttt{grammar.py}\\{\scriptsize \texttt{Lexicon.load()}, \texttt{validate\_text()}}};
 
-    \node[box, below=of gram, xshift=-1.95cm, minimum width=2.8cm] (exp) {\texttt{export\_gbnf.py}\\{\scriptsize \texttt{build\_gbnf()}}};
-    \node[box, below=of exp, fill=green!10, minimum width=2.8cm] (gbnf) {\texttt{constraints.gbnf}\\{\scriptsize \texttt{--grammar-file} mask}};
+    % Two well-separated branches beneath grammar.py
+    \node[box, below=0.95cm of gram, xshift=-2.35cm, minimum width=3.1cm] (exp) {\texttt{export\_gbnf.py}\\{\scriptsize \texttt{build\_gbnf()} (18 rules)}};
+    \node[box, below=0.8cm of exp, fill=green!10, minimum width=3.1cm] (gbnf) {\texttt{constraints.gbnf}\\{\scriptsize \texttt{--grammar-file} mask}};
 
-    \node[box, below=of gram, xshift=1.95cm, minimum width=2.8cm] (prompt) {\texttt{canonicalizer.py}\\{\scriptsize \texttt{compile\_prompt()}}};
+    \node[box, below=0.95cm of gram, xshift=2.35cm, minimum width=3.1cm] (prompt) {\texttt{canonicalizer.py}\\{\scriptsize \texttt{compile\_prompt()}}};
 
-    \node[box, below=2.35cm of gram, fill=orange!10, minimum width=5.6cm] (llm)
+    % Place LLM node strictly BELOW constraints.gbnf with generous clearance
+    \node[box, fill=orange!10, minimum width=6.6cm] (llm) at ($(gram |- gbnf.south) + (0,-1.05cm)$)
       {LLM backend (Ollama / \texttt{llama.cpp})\\{\scriptsize CNL prompt + context; GBNF mask (\texttt{llama.cpp} only)}};
 
-    \node[box, below=0.85cm of llm, fill=yellow!10, minimum width=5.6cm] (val)
+    \node[box, below=0.95cm of llm, fill=yellow!10, minimum width=6.6cm] (val)
       {\texttt{canonicalizer.py}: \texttt{validate\_output()} / \texttt{self\_correct()}\\{\scriptsize grammar codes + \texttt{E\_SRC} / \texttt{E\_UNGROUND}}};
 
-    \node[note, below=0.6cm of val] (conds)
+    \node[note, below=0.65cm of val, minimum width=6.6cm] (conds)
       {eval conditions (\texttt{eval/run\_eval.py}): \texttt{prompt-only} / \texttt{validate} / \texttt{retry} / \texttt{gbnf}};
 
-    \draw[arrow] (lex)  -- (gram);
-    \draw[arrow] (gram) -- (exp);
-    \draw[arrow] (exp)  -- (gbnf);
-    \draw[arrow] (gram) -- (prompt);
-    \draw[arrow] (gbnf.south) |- ([yshift=2pt]llm.west);
-    \draw[arrow] (prompt.south) |- ([yshift=2pt]llm.east);
-    \draw[arrow] (llm) -- (val);
-    \draw[darrow] (val.east) to[bend right=45] node[right, font=\scriptsize, align=left] {feedback,\\$\le 3$ rounds} (llm.east);
+    \draw[arrow] (lex) -- (gram);
+    \draw[arrow] (gram.south) -- ++(0,-0.42cm) -| (exp.north);
+    \draw[arrow] (exp.south) -- (gbnf.north);
+    \draw[arrow] (gram.south) -- ++(0,-0.42cm) -| (prompt.north);
+
+    % Orthogonal routing into distinct anchors on top of LLM box (zero overlap)
+    \draw[arrow] (gbnf.south) -- (gbnf.south |- llm.north);
+    \draw[arrow] (prompt.south) -- (prompt.south |- llm.north);
+
+    \draw[arrow] (llm.south) -- (val.north);
+    \draw[darrow] (val.east) to[bend right=42] node[right, font=\scriptsize, align=left] {feedback,\\$\le 3$ rounds} (llm.east);
   \end{scope}
 
 \end{tikzpicture}

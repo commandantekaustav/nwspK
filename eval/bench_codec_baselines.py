@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "newspeak-codec"))
 
 from newspeak_codec import Codebook, NewspeakCodec  # noqa: E402
-from newspeak_codec.tokenizer import TiktokenAdapter  # noqa: E402
+from newspeak_codec.tokenizer import get_tokenizer  # noqa: E402
 
 CORPUS_PATH = Path(__file__).with_name("codec_corpus.jsonl")
 DEFAULT_OUT = Path(__file__).with_name("results_codec_baselines.json")
@@ -88,7 +88,7 @@ def bench_codec_latency(
     """Measure wall-clock encode/decode latency in ms/KB (median of `runs`) for ASCII trained codec."""
     texts = [c["text"] for c in cases]
     total_kb = sum(len(t.encode("utf-8")) for t in texts) / 1024.0
-    tok = TiktokenAdapter(tokenizer_name)
+    tok = get_tokenizer("auto", tokenizer_name)
     cb_trained = Codebook.train(texts, max_entries=32, min_count=3, prefix="@")
     codec = NewspeakCodec(codebook=cb_trained, tokenizer=tok, sigil_mode="ascii")
 

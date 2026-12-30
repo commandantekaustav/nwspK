@@ -1,0 +1,108 @@
+{
+  "n_cases": 120,
+  "domains": [
+    "code",
+    "legal",
+    "prose",
+    "wiki"
+  ],
+  "zlib": {
+    "level": 6,
+    "n_cases": 120,
+    "orig_bytes": 43227,
+    "comp_bytes": 28187,
+    "overall_byte_savings_pct": 34.79,
+    "byte_savings_stats": {
+      "mean": 33.32,
+      "std": 8.08,
+      "min": 20.37,
+      "max": 59.6
+    },
+    "exact_roundtrip_pass": 120,
+    "by_domain": {
+      "code": {
+        "count": 30,
+        "byte_savings_pct": {
+          "mean": 28.57,
+          "std": 6.26,
+          "min": 20.37,
+          "max": 37.18
+        }
+      },
+      "legal": {
+        "count": 30,
+        "byte_savings_pct": {
+          "mean": 33.02,
+          "std": 4.15,
+          "min": 29.17,
+          "max": 41.43
+        }
+      },
+      "prose": {
+        "count": 30,
+        "byte_savings_pct": {
+          "mean": 34.04,
+          "std": 11.83,
+          "min": 20.48,
+          "max": 59.6
+        }
+      },
+      "wiki": {
+        "count": 30,
+        "byte_savings_pct": {
+          "mean": 37.64,
+          "std": 4.76,
+          "min": 28.8,
+          "max": 43.33
+        }
+      }
+    }
+  },
+  "newspeak_codec_latency": {
+    "sigil_mode": "ascii",
+    "codebook": "trained(max_entries=32, min_count=3, prefix='@')",
+    "tokenizer": "tiktoken:cl100k_base",
+    "runs": 5,
+    "n_cases": 120,
+    "total_kb": 42.214,
+    "exact_text_pass": 120,
+    "encode_ms_per_kb_median": 1.1853,
+    "encode_ms_per_kb_runs": [
+      1.1027,
+      1.1853,
+      1.3263,
+      1.1255,
+      1.2464
+    ],
+    "decode_ms_per_kb_median": 0.0582,
+    "decode_ms_per_kb_runs": [
+      0.0512,
+      0.0472,
+      0.0582,
+      0.0608,
+      0.0608
+    ],
+    "by_domain": {
+      "code": {
+        "total_kb": 10.76,
+        "encode_ms_per_kb_median": 1.1196,
+        "decode_ms_per_kb_median": 0.0536
+      },
+      "legal": {
+        "total_kb": 10.254,
+        "encode_ms_per_kb_median": 1.1449,
+        "decode_ms_per_kb_median": 0.055
+      },
+      "prose": {
+        "total_kb": 7.66,
+        "encode_ms_per_kb_median": 1.0601,
+        "decode_ms_per_kb_median": 0.0593
+      },
+      "wiki": {
+        "total_kb": 13.54,
+        "encode_ms_per_kb_median": 1.1863,
+        "decode_ms_per_kb_median": 0.0323
+      }
+    }
+  }
+}
